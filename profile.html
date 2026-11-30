@@ -46,10 +46,14 @@
     h1 { font-size:1.2rem; }
     .grid { grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); }
   }
+  .nav { display:flex; gap:6px; margin:4px 0 14px; flex-wrap:wrap; }
+  .nav a { padding:6px 14px; border:1px solid var(--line); border-radius:999px; background:var(--card); color:var(--accent); text-decoration:none; font-size:.88rem; }
+  .nav a.cur { background:var(--accent); color:#fff; border-color:var(--accent); }
 </style>
 </head>
 <body>
 <div class="wrap">
+  <nav class="nav"><a href="./">参加登録・集計</a><a href="profile.html" class="cur">メンバー紹介</a></nav>
   <h1>メンバー紹介</h1>
   <p class="intro">担当楽器と苗字の一覧です。参加されるみなさんは、下のフォームからご自身の紹介（年代・所属・自己紹介・演奏のことを聞いてもいいか）を追加できます。入力は任意です。</p>
 
