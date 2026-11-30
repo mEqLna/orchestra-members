@@ -18,6 +18,10 @@ const SUMMARY = '集計';
 const SETTINGS = 'グループ設定'; // 楽器のグループ組み替え（全員で共有）
 const ORDER = '表示順'; // グループ・楽器の表示順（全員で共有）
 const ALIASES = '名称変更'; // 楽器名・グループ名の変更（全員で共有）
+const PROFILES = '公開プロフィール'; // メンバー紹介ページ（profile.html）用の追加情報。本人が入力し、全員で共有
+
+const AGE_OPTIONS = ['10代', '20代', '30代', '40代', '50代', '60代', '70代以上', '回答しない'];
+const ASK_OPTIONS = ['はい', 'いいえ', '場合による'];
 
 const SONGS = [
   { id: 'M1', title: 'A. リード：セカンド・センチュリー' },
@@ -88,6 +92,7 @@ function setup() {
   ensureSettings_(ss);
   ensureOrder_(ss);
   ensureAliases_(ss);
+  ensureProfiles_(ss);
   buildSummary_(ss);
   SpreadsheetApp.getUi().alert('設定が完了しました。続いて［デプロイ］＞［新しいデプロイ］からウェブアプリとして公開してください。');
 }
@@ -280,8 +285,19 @@ function buildSummary_(ss) {
 }
 
 // ===== ウェブアプリ（HTMLから呼ばれる） =====
+function state_() {
+  return {
+    ok: true,
+    members: readAll_(),
+    groups: readOverrides_(),
+    order: readOrder_(),
+    aliases: readAliases_(),
+    profiles: readProfiles_()
+  };
+}
+
 function doGet() {
-  return json_({ ok: true, members: readAll_(), groups: readOverrides_(), order: readOrder_(), aliases: readAliases_() });
+  return json_(state_());
 }
 
 function doPost(e) {
@@ -294,8 +310,10 @@ function doPost(e) {
     else if (req.action === 'setGroup') setGroup_(String(req.inst || ''), String(req.grp || ''));
     else if (req.action === 'setOrder') setOrder_(String(req.kind || ''), req.list);
     else if (req.action === 'setAlias') setAlias_(String(req.kind || ''), String(req.key || ''), String(req.name || ''));
+    else if (req.action === 'saveProfile') setProfile_(String(req.name || ''), String(req.age || ''), String(req.intro || ''), String(req.affil || ''), String(req.ask || ''));
+    else if (req.action === 'deleteProfile') delProfile_(String(req.name || ''));
     else throw new Error('不明な操作です');
-    return json_({ ok: true, members: readAll_(), groups: readOverrides_(), order: readOrder_(), aliases: readAliases_() });
+    return json_(state_());
   } catch (err) {
     return json_({ ok: false, error: String(err.message || err) });
   } finally {
@@ -518,4 +536,82 @@ function songInstOf_(r, inst) {
     if (v && v !== inst) out[s.id] = v;
   });
   return out;
+}
+
+// ===== メンバー紹介ページ（profile.html）向けの追加プロフィール =====
+// 「公開プロフィール」シート：A名前 B年代 C自己紹介 D所属 E演奏のことを聞いてもいいか F更新日時
+// 本人が入力する任意項目。登録データ（名前・楽器）そのものはここでは変更しない。
+function ensureProfiles_(ss) {
+  let p = ss.getSheetByName(PROFILES);
+  if (!p) p = ss.insertSheet(PROFILES);
+  p.getRange(1, 1, 1, 6).setValues([['名前', '年代', '自己紹介', '所属', '演奏のことを聞いてもいいか', '更新日時']])
+    .setFontWeight('bold').setBackground('#f0ede4');
+  p.getRange('A:E').setNumberFormat('@');
+  p.getRange(2, 6, p.getMaxRows() - 1, 1).setNumberFormat('yyyy/mm/dd hh:mm');
+  p.setFrozenRows(1);
+  [160, 80, 320, 160, 180].forEach((w, i) => p.setColumnWidth(i + 1, w));
+}
+
+function profileSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  return ss.getSheetByName(PROFILES) || (ensureProfiles_(ss), ss.getSheetByName(PROFILES));
+}
+
+function findProfileRow_(p, name) {
+  const last = p.getLastRow();
+  if (last < 2) return -1;
+  const names = p.getRange(2, 1, last - 1, 1).getValues();
+  for (let i = 0; i < names.length; i++) {
+    if (String(names[i][0]).trim() === name) return i + 2;
+  }
+  return -1;
+}
+
+function readProfiles_() {
+  const p = profileSheet_();
+  const n = p.getLastRow() - 1;
+  const map = {};
+  if (n < 1) return map;
+  p.getRange(2, 1, n, 5).getValues().forEach(r => {
+    const name = String(r[0]).trim();
+    if (!name) return;
+    map[name] = { age: String(r[1] || ''), intro: String(r[2] || ''), affil: String(r[3] || ''), ask: String(r[4] || '') };
+  });
+  return map;
+}
+
+// 自己紹介は改行を保ったまま、制御文字だけ取り除く
+function cleanMulti_(v, max) {
+  return String(v || '')
+    .replace(/[\u0000-\u0009\u000b\u000c\u000e-\u001f]/g, '')
+    .replace(/\r\n?/g, '\n')
+    .trim()
+    .slice(0, max);
+}
+
+// 「演奏メンバー参加登録」に名前がある人だけ、追加プロフィールを保存できる
+function setProfile_(name, age, intro, affil, ask) {
+  name = clean_(name, 50);
+  if (!name) throw new Error('名前が正しくありません');
+  if (findRow_(dataSheet_(), name) < 0) {
+    throw new Error('「演奏メンバー参加登録」にまだ登録されていないお名前です。先にそちらで登録してください。');
+  }
+  age = clean_(age, 10);
+  if (age && AGE_OPTIONS.indexOf(age) < 0) throw new Error('年代の指定が正しくありません');
+  ask = clean_(ask, 10);
+  if (ask && ASK_OPTIONS.indexOf(ask) < 0) throw new Error('選択肢が正しくありません');
+  affil = clean_(affil, 60);
+  intro = cleanMulti_(intro, 400);
+  const p = profileSheet_();
+  let row = findProfileRow_(p, name);
+  if (row < 0) row = Math.max(p.getLastRow(), 1) + 1;
+  p.getRange(row, 1, 1, 6).setValues([[name, age, intro, affil, ask, new Date()]]);
+}
+
+function delProfile_(name) {
+  name = clean_(name, 50);
+  if (!name) throw new Error('名前が正しくありません');
+  const p = profileSheet_();
+  const row = findProfileRow_(p, name);
+  if (row > 0) p.deleteRow(row);
 }

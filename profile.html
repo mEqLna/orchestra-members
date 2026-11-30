@@ -1,0 +1,260 @@
+<!-- CodePen等に貼る場合はこのファイルの中身をそのまま使えます（CSS/JSも含んでいます） -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>メンバー紹介</title>
+<style>
+  :root { --bg:#f6f4ef; --card:#fff; --ink:#222; --sub:#666; --accent:#2b5d8a; --line:#e2ded4; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
+  .wrap { max-width:960px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.4rem; margin:8px 0 6px; }
+  h2 { font-size:1.1rem; margin:0 0 12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; }
+  label.f { display:block; font-weight:600; margin-bottom:4px; }
+  input[type=text], select, textarea { width:100%; padding:10px; font-size:1rem; border:1px solid #bbb; border-radius:6px; background:#fff; font-family:inherit; }
+  textarea { resize:vertical; min-height:80px; }
+  .row { margin-bottom:14px; }
+  button { font-size:1rem; padding:10px 18px; border:0; border-radius:6px; background:var(--accent); color:#fff; cursor:pointer; }
+  button.sub { background:#eee; color:#333; border:1px solid #ccc; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; }
+  .msg { color:#b33; min-height:1.4em; margin:6px 0 0; font-size:.9rem; }
+  .ok { color:#287a3e; }
+  .note { color:var(--sub); font-size:.85rem; }
+  .intro { color:var(--sub); font-size:.92rem; margin:0 0 16px; }
+
+  .grp-title { font-weight:700; margin:18px 0 8px; color:var(--sub); font-size:.85rem; letter-spacing:.03em; }
+  .grp-title:first-child { margin-top:0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; }
+  .mcard { border:1px solid var(--line); border-radius:8px; padding:10px 12px; background:#fdfcf9; }
+  .mcard .inst { color:var(--sub); font-size:.78rem; }
+  .mcard .nm { font-size:1.05rem; font-weight:700; margin:2px 0 0; }
+  .mcard details { margin-top:6px; }
+  .mcard summary { cursor:pointer; color:var(--accent); font-size:.82rem; }
+  .mcard .extra { margin-top:6px; font-size:.85rem; color:#444; }
+  .mcard .extra p { margin:4px 0; }
+  .mcard .extra b { color:var(--ink); }
+  .empty { color:var(--sub); font-size:.9rem; }
+
+  @media (max-width:680px){
+    .wrap { padding:12px; }
+    .card { padding:14px; }
+    h1 { font-size:1.2rem; }
+    .grid { grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>メンバー紹介</h1>
+  <p class="intro">担当楽器と苗字の一覧です。参加されるみなさんは、下のフォームからご自身の紹介（年代・所属・自己紹介・演奏のことを聞いてもいいか）を追加できます。入力は任意です。</p>
+
+  <div class="card">
+    <h2>自分の紹介を入力する</h2>
+    <div class="row">
+      <label class="f" for="who">お名前</label>
+      <select id="who"><option value="">選択してください</option></select>
+      <p class="note" style="margin:4px 0 0">「演奏メンバー参加登録」で登録した名前の一覧です。見当たらない場合は、先にそちらで登録してください。</p>
+    </div>
+    <div class="row">
+      <label class="f" for="age">年代</label>
+      <select id="age"><option value="">選択してください（無回答も可）</option></select>
+    </div>
+    <div class="row">
+      <label class="f" for="affil">所属</label>
+      <input type="text" id="affil" maxlength="60" placeholder="例：〇〇吹奏楽団、△△中学校吹奏楽部" autocomplete="off">
+    </div>
+    <div class="row">
+      <label class="f" for="intro">自己紹介</label>
+      <textarea id="intro" maxlength="400" placeholder="一言どうぞ（400文字以内）"></textarea>
+    </div>
+    <div class="row">
+      <label class="f" for="ask">演奏のことを聞いてもいいですか？</label>
+      <select id="ask"><option value="">選択してください（無回答も可）</option></select>
+    </div>
+    <div class="actions">
+      <button id="save">保存する</button>
+      <button class="sub" id="clearMine">自分の紹介を削除する</button>
+    </div>
+    <p class="msg" id="msg"></p>
+  </div>
+
+  <div class="card">
+    <h2>メンバー一覧（<span id="count">0</span>名）</h2>
+    <div id="list"></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sortJa = arr => arr.sort((a,b)=>a.localeCompare(b,"ja"));
+
+// ===== 曲・楽器の設定（index.html / Code.gs と同じ内容にそろえてください） =====
+const INSTRUMENTS = [
+  "ピッコロ（Piccolo）","フルート（Flute）","オーボエ（Oboe）","ファゴット（Bassoon）",
+  "E♭クラリネット（E♭ Clarinet）","B♭クラリネット（B♭ Clarinet）","アルトクラリネット（Alto Clarinet）",
+  "バスクラリネット（Bass Clarinet）","ソプラノサクソフォン（Soprano Saxophone）","アルトサクソフォン（Alto Saxophone）",
+  "テナーサクソフォン（Tenor Saxophone）","バリトンサクソフォン（Baritone Saxophone）","トランペット（Trumpet）",
+  "コルネット（Cornet）","ホルン（Horn in F / E♭）","トロンボーン（Trombone）","バストロンボーン（Bass Trombone）",
+  "ユーフォニアム（Euphonium）","チューバ（Tuba）","打楽器（Percussion）","コントラバス（Contrabass / String Bass）"
+];
+const GROUPS = [
+  { name:"フルート系",     items:[0,1] },
+  { name:"ダブルリード",   items:[2,3] },
+  { name:"クラリネット",   items:[4,5,6,7] },
+  { name:"サックス",       items:[8,9,10,11] },
+  { name:"トランペット系", items:[12,13] },
+  { name:"ホルン",         items:[14] },
+  { name:"トロンボーン系", items:[15,16] },
+  { name:"ユーフォニアム", items:[17] },
+  { name:"チューバ",       items:[18] },
+  { name:"打楽器",         items:[19] },
+  { name:"コントラバス",   items:[20] }
+];
+const OTHER_GROUP = "その他の楽器";
+const GROUP_NAMES = GROUPS.map(g=>g.name);
+const STD = new Set(INSTRUMENTS);
+const AGE_OPTIONS = ["10代","20代","30代","40代","50代","60代","70代以上","回答しない"];
+const ASK_OPTIONS = ["はい","いいえ","場合による"];
+$("age").insertAdjacentHTML("beforeend", AGE_OPTIONS.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join(""));
+$("ask").insertAdjacentHTML("beforeend", ASK_OPTIONS.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join(""));
+
+// Apps Script のウェブアプリURL（index.html と同じものを指定してください）
+const API_URL = "https://script.google.com/macros/s/AKfycbyX8X-r6zzZz9zajRTqVbgt-G6ll5e5VBJa42nWpxDQAcP9_TFs4ua2BReqlkfb8aWE/exec";
+
+let members = [], overrides = {}, order = { groups:[], insts:[] }, aliases = { insts:{}, groups:{} }, profiles = {};
+
+async function callApi(body){
+  const opt = body ? { method:"POST", body:JSON.stringify(body) } : {};
+  const res = await fetch(API_URL, opt);
+  const j = await res.json();
+  if(!j.ok) throw new Error(j.error || "通信に失敗しました");
+  return j;
+}
+function applyState(j){
+  members = j.members || []; overrides = j.groups || {};
+  const o = j.order || {}; order = { groups:Array.isArray(o.groups)?o.groups:[], insts:Array.isArray(o.insts)?o.insts:[] };
+  const a = j.aliases || {}; aliases = { insts:a.insts||{}, groups:a.groups||{} };
+  profiles = j.profiles || {};
+}
+
+const dispInst = n => aliases.insts[n] || n;
+const dispShort = n => aliases.insts[n] || String(n).replace(/（.*$/, "");
+const dispGrp = g => aliases.groups[g] || g;
+const stdGroupOf = {};
+GROUPS.forEach(g => g.items.forEach(i => { stdGroupOf[INSTRUMENTS[i]] = g.name; }));
+function customMap(){
+  const map = {};
+  members.forEach(m=>{ if(!STD.has(m.inst) && !(m.inst in map)) map[m.inst] = (m.grp && m.grp.trim()) ? m.grp : OTHER_GROUP; });
+  members.forEach(m=>Object.values(m.songInst||{}).forEach(n=>{ if(n && !STD.has(n) && !(n in map)) map[n] = OTHER_GROUP; }));
+  return map;
+}
+const baseGroup = n => STD.has(n) ? stdGroupOf[n] : (customMap()[n] || OTHER_GROUP);
+const groupOf = n => overrides[n] || baseGroup(n);
+const applyOrder = (base, saved) => {
+  const have = new Set(base);
+  const listed = [...new Set(saved)].filter(n => have.has(n));
+  const ls = new Set(listed);
+  return listed.concat(base.filter(n => !ls.has(n)));
+};
+const allInstruments = () => applyOrder(INSTRUMENTS.concat(sortJa(Object.keys(customMap()))), order.insts);
+const createdGroups = () => sortJa([...new Set(allInstruments().map(groupOf))].filter(g => !GROUP_NAMES.includes(g) && g!==OTHER_GROUP));
+const allGroupNames = () => applyOrder(GROUP_NAMES.concat(createdGroups(), [OTHER_GROUP]), order.groups);
+
+// 登録名から苗字を推測する（スペースで区切られていればその最初の部分、無ければ氏名をそのまま使う）
+function surnameOf(name){
+  const parts = String(name).trim().split(/[\s　]+/).filter(Boolean);
+  return parts[0] || name;
+}
+
+function buildWho(){
+  const sel = $("who"), cur = sel.value;
+  const names = sortJa(members.map(m=>m.name).slice());
+  sel.innerHTML = '<option value="">選択してください</option>' +
+    names.map(n=>{
+      const m = members.find(x=>x.name===n);
+      return `<option value="${esc(n)}">${esc(n)}（${esc(dispShort(m.inst))}）</option>`;
+    }).join("");
+  sel.value = cur; if(sel.value !== cur) sel.value = "";
+}
+function loadMine(){
+  const name = $("who").value;
+  const p = profiles[name] || {};
+  $("age").value = p.age || ""; if($("age").value !== (p.age||"")) $("age").value = "";
+  $("affil").value = p.affil || "";
+  $("intro").value = p.intro || "";
+  $("ask").value = p.ask || ""; if($("ask").value !== (p.ask||"")) $("ask").value = "";
+  setMsg("");
+}
+$("who").addEventListener("change", loadMine);
+
+function setMsg(t, ok){ const m=$("msg"); m.textContent=t; m.className="msg"+(ok?" ok":""); }
+let busy = false;
+$("save").onclick = async () => {
+  if(busy) return;
+  const name = $("who").value;
+  if(!name){ setMsg("お名前を選んでください。"); return; }
+  busy = true; $("save").disabled = true; setMsg("保存しています…", true);
+  try {
+    const j = await callApi({ action:"saveProfile", name, age:$("age").value, intro:$("intro").value, affil:$("affil").value, ask:$("ask").value });
+    applyState(j); render(); $("who").value = name; loadMine();
+    setMsg("紹介を保存しました。みなさんの画面にも反映されます。", true);
+  } catch(e){ setMsg("保存できませんでした：" + e.message); }
+  finally { busy = false; $("save").disabled = false; }
+};
+$("clearMine").onclick = async () => {
+  const name = $("who").value;
+  if(!name){ setMsg("お名前を選んでください。"); return; }
+  if(!confirm(`${name} さんの追加の紹介（年代・所属・自己紹介・回答）を削除します。よろしいですか？\n※「演奏メンバー参加登録」の登録自体は削除されません。`)) return;
+  busy = true; setMsg("削除しています…", true);
+  try {
+    const j = await callApi({ action:"deleteProfile", name });
+    applyState(j); render(); $("who").value = name; loadMine();
+    setMsg("追加の紹介を削除しました。", true);
+  } catch(e){ setMsg("削除できませんでした：" + e.message); }
+  finally { busy = false; }
+};
+
+function render(){
+  buildWho();
+  $("count").textContent = members.length;
+  if(!members.length){ $("list").innerHTML = '<p class="empty">まだ登録がありません。</p>'; return; }
+  const insts = allInstruments();
+  let html = "";
+  allGroupNames().forEach(gn=>{
+    const names = insts.filter(n=>groupOf(n)===gn);
+    const ms = members.filter(m=>names.includes(m.inst)).slice().sort((a,b)=>a.name.localeCompare(b.name,"ja"));
+    if(!ms.length) return;
+    html += `<p class="grp-title">${esc(dispGrp(gn))}</p><div class="grid">` +
+      ms.map(m=>{
+        const p = profiles[m.name] || {};
+        const hasExtra = p.age || p.intro || p.affil || p.ask;
+        const rows = [];
+        if(p.age) rows.push(`<p><b>年代：</b>${esc(p.age)}</p>`);
+        if(p.affil) rows.push(`<p><b>所属：</b>${esc(p.affil)}</p>`);
+        if(p.intro) rows.push(`<p><b>ひとこと：</b>${esc(p.intro).replace(/\n/g,"<br>")}</p>`);
+        if(p.ask) rows.push(`<p><b>演奏のことを聞いてもいいか：</b>${esc(p.ask)}</p>`);
+        return `<div class="mcard"><div class="inst">${esc(dispShort(m.inst))}</div><div class="nm">${esc(surnameOf(m.name))}</div>` +
+          (hasExtra ? `<details><summary>紹介を見る</summary><div class="extra">${rows.join("")}</div></details>` : "") +
+          `</div>`;
+      }).join("") + `</div>`;
+  });
+  $("list").innerHTML = html || '<p class="empty">まだ登録がありません。</p>';
+}
+
+(async function init(){
+  setMsg("読み込んでいます…", true);
+  try {
+    const res = await fetch(API_URL);
+    const j = await res.json();
+    if(!j.ok) throw new Error(j.error || "読み込みに失敗しました");
+    applyState(j); render();
+    setMsg("", true);
+  } catch(e){ setMsg("読み込めませんでした：" + e.message); }
+})();
+</script>
+</body>
+</html>
