@@ -191,6 +191,10 @@ const SONGS = [
 const NUM = "①②③④⑤⑥⑦⑧⑨⑩";
 const shortInst = n => String(n).replace(/（.*$/, "");
 
+// パート名の表示を短くする（名簿の表記はそのまま。表示だけ置き換える）
+const PART_ALIAS = { "ピッコロ・フルート":"フルート", "トランペット・コルネット":"トランペット" };
+const partName = p => PART_ALIAS[String(p).replace(/[•･]/g, "・")] || p;
+
 let roster = [], profiles = {}, members = [], aliases = { insts:{} };
 // 名簿と参加登録で表記が少し違っても（スペースの有無など）同じ人として扱う
 const normName = n => String(n).replace(/[\s　]+/g, "");
@@ -239,7 +243,7 @@ function surnameLabeler(){
 function buildWho(){
   const sel = $("who"), cur = sel.value;
   sel.innerHTML = '<option value="">選択してください</option>' +
-    roster.map(r=>`<option value="${esc(r.name)}">${esc(r.name)}（${esc(r.part)}）</option>`).join("");
+    roster.map(r=>`<option value="${esc(r.name)}">${esc(r.name)}（${esc(partName(r.part))}）</option>`).join("");
   sel.value = cur; if(sel.value !== cur) sel.value = "";
 }
 function loadMine(){
@@ -315,7 +319,7 @@ function render(){
   const byPart = {};
   roster.forEach(r => { if(!byPart[r.part]){ byPart[r.part] = []; parts.push(r.part); } byPart[r.part].push(r); });
   $("list").innerHTML = parts.map(part =>
-    `<p class="grp-title">${esc(part)}</p><div class="grid">` +
+    `<p class="grp-title">${esc(partName(part))}</p><div class="grid">` +
     byPart[part].map(r => {
       const p = profiles[r.name] || {};
       const hasExtra = p.age || p.intro || p.affil;
@@ -323,7 +327,7 @@ function render(){
       if(p.age) rows.push(`<p><b>年代：</b>${esc(p.age)}</p>`);
       if(p.affil) rows.push(`<p><b>所属：</b>${esc(p.affil)}</p>`);
       if(p.intro) rows.push(`<p><b>ひとこと：</b>${esc(p.intro).replace(/\n/g,"<br>")}</p>`);
-      return `<div class="mcard"><div class="inst">${esc(r.part)}${r.status ? `<span class="st ${r.status === "新規" ? "st-new" : "st-cont"}">${esc(r.status)}</span>` : ""}</div><div class="nm">${esc(label(r.name))}</div>` +
+      return `<div class="mcard"><div class="inst">${esc(partName(r.part))}${r.status ? `<span class="st ${r.status === "新規" ? "st-new" : "st-cont"}">${esc(r.status)}</span>` : ""}</div><div class="nm">${esc(label(r.name))}</div>` +
         (splitTags(p.ask).length ? `<div class="tags">${splitTags(p.ask).map(v => `<span class="tag2 ${tagCls(v)}">${esc(v)}</span>`).join("")}</div>` : "") + rideHtml(r.name) +
         (hasExtra ? `<details><summary>紹介を見る</summary><div class="extra">${rows.join("")}</div></details>` : "") +
         `<button class="sub editme" data-name="${esc(r.name)}">${(hasExtra || p.ask) ? "紹介を編集する" : "紹介を書く"}</button>` +
