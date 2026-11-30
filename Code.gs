@@ -569,9 +569,13 @@ function findProfileRow_(p, name) {
   if (last < 2) return -1;
   const names = p.getRange(2, 1, last - 1, 1).getValues();
   for (let i = 0; i < names.length; i++) {
-    if (String(names[i][0]).trim() === name) return i + 2;
+    if (normName_(names[i][0]) === normName_(name)) return i + 2;
   }
   return -1;
+}
+
+function normName_(s) {
+  return String(s || '').replace(/[\s\u3000]+/g, '');
 }
 
 function readProfiles_() {
@@ -600,9 +604,10 @@ function cleanMulti_(v, max) {
 function setProfile_(name, age, intro, affil, ask) {
   name = clean_(name, 50);
   if (!name) throw new Error('名前が正しくありません');
-  if (!readRoster_().some(r => r.name === name)) {
-    throw new Error('メンバー名簿に見つからないお名前です。');
-  }
+  // 全角スペースなどの違いで別人扱いにならないよう、空白を除いて照合し、名簿どおりの表記で保存する
+  const hit = readRoster_().find(r => normName_(r.name) === normName_(name));
+  if (!hit) throw new Error('メンバー名簿に見つからないお名前です。');
+  name = hit.name;
   age = clean_(age, 10);
   if (age && AGE_OPTIONS.indexOf(age) < 0) throw new Error('年代の指定が正しくありません');
   ask = clean_(ask, 30);
