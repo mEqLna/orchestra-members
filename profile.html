@@ -36,7 +36,9 @@
   .mcard .extra { margin-top:6px; font-size:.85rem; color:#444; }
   .mcard .extra p { margin:4px 0; }
   .mcard .extra b { color:var(--ink); }
+  .mcard .editme { display:block; width:100%; margin-top:8px; padding:6px 8px; font-size:.78rem; }
   .empty { color:var(--sub); font-size:.9rem; }
+  #formCard.highlight { outline:2px solid var(--accent); outline-offset:2px; }
 
   @media (max-width:680px){
     .wrap { padding:12px; }
@@ -52,11 +54,17 @@
   <p class="intro">担当楽器と苗字の一覧です。参加されるみなさんは、下のフォームからご自身の紹介（年代・所属・自己紹介・演奏のことを聞いてもいいか）を追加できます。入力は任意です。</p>
 
   <div class="card">
+    <h2>メンバー一覧（<span id="count">0</span>名）</h2>
+    <p class="note" style="margin-top:0">自分のカードの「紹介を書く・編集する」から、下のフォームに進めます。</p>
+    <div id="list"></div>
+  </div>
+
+  <div class="card" id="formCard">
     <h2>自分の紹介を入力する</h2>
     <div class="row">
       <label class="f" for="who">お名前</label>
       <select id="who"><option value="">選択してください</option></select>
-      <p class="note" style="margin:4px 0 0">「演奏メンバー参加登録」で登録した名前の一覧です。見当たらない場合は、先にそちらで登録してください。</p>
+      <p class="note" style="margin:4px 0 0">上の一覧の自分のカードから選んでも、ここで直接選んでも構いません。見当たらない場合は、先に「演奏メンバー参加登録」で登録してください。</p>
     </div>
     <div class="row">
       <label class="f" for="age">年代</label>
@@ -79,11 +87,6 @@
       <button class="sub" id="clearMine">自分の紹介を削除する</button>
     </div>
     <p class="msg" id="msg"></p>
-  </div>
-
-  <div class="card">
-    <h2>メンバー一覧（<span id="count">0</span>名）</h2>
-    <div id="list"></div>
   </div>
 </div>
 
@@ -190,6 +193,15 @@ function loadMine(){
   setMsg("");
 }
 $("who").addEventListener("change", loadMine);
+$("list").addEventListener("click", e => {
+  const b = e.target.closest(".editme"); if(!b) return;
+  $("who").value = b.dataset.name;
+  loadMine();
+  const card = $("formCard");
+  card.scrollIntoView({behavior:"smooth", block:"start"});
+  card.classList.add("highlight");
+  setTimeout(()=>card.classList.remove("highlight"), 1500);
+});
 
 function setMsg(t, ok){ const m=$("msg"); m.textContent=t; m.className="msg"+(ok?" ok":""); }
 let busy = false;
@@ -239,6 +251,7 @@ function render(){
         if(p.ask) rows.push(`<p><b>演奏のことを聞いてもいいか：</b>${esc(p.ask)}</p>`);
         return `<div class="mcard"><div class="inst">${esc(dispShort(m.inst))}</div><div class="nm">${esc(surnameOf(m.name))}</div>` +
           (hasExtra ? `<details><summary>紹介を見る</summary><div class="extra">${rows.join("")}</div></details>` : "") +
+          `<button class="sub editme" data-name="${esc(m.name)}">${hasExtra ? "紹介を編集する" : "紹介を書く"}</button>` +
           `</div>`;
       }).join("") + `</div>`;
   });
