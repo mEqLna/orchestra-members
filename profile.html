@@ -38,6 +38,13 @@
   .mcard .extra b { color:var(--ink); }
   .mcard .editme { display:block; width:100%; margin-top:8px; padding:6px 8px; font-size:.78rem; }
   .empty { color:var(--sub); font-size:.9rem; }
+  .ride { display:flex; gap:3px; margin-top:6px; flex-wrap:wrap; }
+  .ride span { width:20px; height:20px; line-height:20px; text-align:center; font-size:.7rem; border-radius:4px; border:1px solid var(--line); color:#bbb; background:#fff; }
+  .ride span.on { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700; }
+  .ride span.alt { background:#e8a33d; border-color:#e8a33d; }
+  .ride-none { margin-top:6px; font-size:.75rem; color:#aaa; }
+  .legend { font-size:.8rem; color:var(--sub); margin:0 0 12px; line-height:1.8; }
+  .legend .ride { display:inline-flex; margin:0 2px; vertical-align:middle; }
   #formCard.highlight { outline:2px solid var(--accent); outline-offset:2px; }
 
   @media (max-width:680px){
@@ -60,6 +67,7 @@
   <div class="card">
     <h2>メンバー一覧（<span id="count">0</span>名）</h2>
     <p class="note" style="margin-top:0">自分のカードの「紹介を書く・編集する」から、下のフォームに進めます。</p>
+    <div class="legend" id="legend"></div>
     <div id="list"></div>
   </div>
 
@@ -105,7 +113,25 @@ const ASK_OPTIONS = ["はい","いいえ","場合による"];
 $("age").insertAdjacentHTML("beforeend", AGE_OPTIONS.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join(""));
 $("ask").insertAdjacentHTML("beforeend", ASK_OPTIONS.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join(""));
 
-let roster = [], profiles = {};
+// 曲（index.html / Code.gs と同じ内容にそろえてください）
+const SONGS = [
+  { id:"M1", title:"A. リード：セカンド・センチュリー" },
+  { id:"M2", title:"A. リード：アルメニアン・ダンス パートI" },
+  { id:"M3", title:"A. リード：バラード ～アルト・サクソフォーンとバンドのための～" },
+  { id:"M4", title:"A. リード：エル・カミーノ・レアル ～ラテン・ファンタジー～" },
+  { id:"M5", title:"K. J. アルフォード：行進曲「ボギー大佐」" },
+  { id:"M6", title:"J. F. ワーグナー：行進曲「双頭の鷲の旗の下に」" },
+  { id:"M7", title:"小山清茂：吹奏楽のための木挽歌" },
+  { id:"M8", title:"ジャパニーズ・グラフィティII ～坂本九メモリアル～" },
+  { id:"M9", title:"ジブリ名曲集" }
+];
+const NUM = "①②③④⑤⑥⑦⑧⑨⑩";
+const shortInst = n => String(n).replace(/（.*$/, "");
+
+let roster = [], profiles = {}, members = [], aliases = { insts:{} };
+// 名簿と参加登録で表記が少し違っても（スペースの有無など）同じ人として扱う
+const normName = n => String(n).replace(/[\s　]+/g, "");
+let rideOf = {};   // 正規化した名前 → 参加登録の内容
 
 async function callApi(body){
   const opt = body ? { method:"POST", body:JSON.stringify(body) } : {};
@@ -117,6 +143,10 @@ async function callApi(body){
 function applyState(j){
   roster = Array.isArray(j.roster) ? j.roster : [];
   profiles = j.profiles || {};
+  members = Array.isArray(j.members) ? j.members : [];
+  aliases = { insts:(j.aliases && j.aliases.insts) || {} };
+  rideOf = {};
+  members.forEach(m => { rideOf[normName(m.name)] = m; });
 }
 
 // 苗字が1文字・3文字で、姓と名の間にスペースが無い人（自動では切り分けられないもの）
@@ -195,9 +225,24 @@ $("clearMine").onclick = async () => {
   finally { busy = false; }
 };
 
+// 曲ごとの乗り降り（参加登録のデータから）。持ち替えの曲は色を変え、曲名と担当楽器を title に出す
+function rideHtml(name){
+  const m = rideOf[normName(name)];
+  if(!m) return `<div class="ride-none">乗り番：未登録</div>`;
+  return `<div class="ride">` + SONGS.map((s, i) => {
+    const on = (m.songs || []).includes(s.id);
+    const alt = on && m.songInst && m.songInst[s.id];
+    const inst = alt ? (aliases.insts[alt] || shortInst(alt)) : "";
+    const tip = `${NUM[i]} ${s.title}：${on ? "乗り" + (inst ? "（" + inst + "）" : "") : "降り"}`;
+    return `<span class="${on ? "on" : ""}${alt ? " alt" : ""}" title="${esc(tip)}">${i + 1}</span>`;
+  }).join("") + `</div>`;
+}
+
 function render(){
   buildWho();
   $("count").textContent = roster.length;
+  $("legend").innerHTML = `乗り番：<span class="ride"><span class="on">1</span></span>乗り　<span class="ride"><span class="on alt">1</span></span>持ち替えで乗り　<span class="ride"><span>1</span></span>降り<br>` +
+    SONGS.map((s, i) => `${i + 1}＝${esc(s.title.replace(/^.*?：/, ""))}`).join("　");
   if(!roster.length){ $("list").innerHTML = '<p class="empty">名簿を読み込めませんでした。</p>'; return; }
   const label = surnameLabeler();
   // 名簿の並び順のまま、パートごとにまとめる
@@ -214,7 +259,7 @@ function render(){
       if(p.affil) rows.push(`<p><b>所属：</b>${esc(p.affil)}</p>`);
       if(p.intro) rows.push(`<p><b>ひとこと：</b>${esc(p.intro).replace(/\n/g,"<br>")}</p>`);
       if(p.ask) rows.push(`<p><b>演奏のことを聞いてもいいか：</b>${esc(p.ask)}</p>`);
-      return `<div class="mcard"><div class="inst">${esc(r.part)}</div><div class="nm">${esc(label(r.name))}</div>` +
+      return `<div class="mcard"><div class="inst">${esc(r.part)}</div><div class="nm">${esc(label(r.name))}</div>` + rideHtml(r.name) +
         (hasExtra ? `<details><summary>紹介を見る</summary><div class="extra">${rows.join("")}</div></details>` : "") +
         `<button class="sub editme" data-name="${esc(r.name)}">${hasExtra ? "紹介を編集する" : "紹介を書く"}</button>` +
         `</div>`;
