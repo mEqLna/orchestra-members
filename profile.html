@@ -106,7 +106,7 @@
       <textarea id="intro" maxlength="400" placeholder="一言どうぞ（400文字以内）"></textarea>
     </div>
     <div class="row">
-      <label class="f">ひとことタグ（いくつでも選べます）</label>
+      <label class="f">ひとことタグ（8つまで選べます）<span id="tagCount" class="note" style="font-weight:400;margin-left:6px"></span></label>
       <p class="note" style="margin:0 0 6px">練習中に声をかけ合うときの目安になります。選んだものはカードに表示されます。</p>
       <div id="tagBox"></div>
     </div>
@@ -160,6 +160,16 @@ $("tagBox").innerHTML = TAG_GROUPS.map(g =>
   `<fieldset class="checks"><legend>${esc(g.title)}</legend>` +
   g.items.map(t => `<label><input type="checkbox" class="tagcb" value="${esc(t.v)}">${esc(t.v)}</label>`).join("") +
   `</fieldset>`).join("");
+// 選べるのは8つまで。8つ選んだら残りのチェックボックスを押せなくする
+const MAX_TAGS = 8;
+function syncTagLimit(){
+  const boxes = [...document.querySelectorAll(".tagcb")];
+  const n = boxes.filter(c => c.checked).length;
+  boxes.forEach(c => { c.disabled = !c.checked && n >= MAX_TAGS; c.parentElement.style.opacity = c.disabled ? ".45" : ""; });
+  $("tagCount").textContent = `${n} / ${MAX_TAGS}`;
+}
+$("tagBox").addEventListener("change", syncTagLimit);
+syncTagLimit();
 const checkedTags = () => TAGS.map(t => t.v).filter(v => document.querySelector(`.tagcb[value="${v}"]`).checked).join("、");
 
 // 曲（index.html / Code.gs と同じ内容にそろえてください）
@@ -235,6 +245,7 @@ function loadMine(){
   $("intro").value = p.intro || "";
   const mine = splitTags(p.ask);
   document.querySelectorAll(".tagcb").forEach(c => { c.checked = mine.includes(c.value); });
+  syncTagLimit();
   setMsg("");
 }
 $("who").addEventListener("change", loadMine);

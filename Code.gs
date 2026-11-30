@@ -613,6 +613,7 @@ function setProfile_(name, age, intro, affil, ask) {
   if (age && AGE_OPTIONS.indexOf(age) < 0) throw new Error('年代の指定が正しくありません');
   const picked = clean_(ask, 600).split('、').map(v => v.trim()).filter(v => v);
   if (picked.some(v => ASK_OPTIONS.indexOf(v) < 0)) throw new Error('選択肢が正しくありません');
+  if (picked.length > 8) throw new Error('ひとことタグは8つまでです');
   ask = ASK_OPTIONS.filter(v => picked.indexOf(v) >= 0).join('、');
   affil = clean_(affil, 60);
   intro = cleanMulti_(intro, 400);
