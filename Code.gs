@@ -20,6 +20,12 @@ const ORDER = '表示順'; // グループ・楽器の表示順（全員で共�
 const ALIASES = '名称変更'; // 楽器名・グループ名の変更（全員で共有）
 const PROFILES = '公開プロフィール'; // メンバー紹介ページ（profile.html）用の追加情報。本人が入力し、全員で共有
 
+// メンバー紹介ページの名前・楽器は「スーパーブラス2期 メンバー名簿」（パートリーダー用）から読み込む
+// 使うのはA列（パート）とB列（氏名）だけ。7行目からがメンバー
+const ROSTER_ID = '153bWXCcQKBGz2McWlyrzaEnTiioeC3LmOeP1079A0MM';
+const ROSTER_SHEET = '名簿';
+const ROSTER_FIRST_ROW = 7;
+
 const AGE_OPTIONS = ['10代', '20代', '30代', '40代', '50代', '60代', '70代以上', '回答しない'];
 const ASK_OPTIONS = ['はい', 'いいえ', '場合による'];
 
@@ -292,6 +298,7 @@ function state_() {
     groups: readOverrides_(),
     order: readOrder_(),
     aliases: readAliases_(),
+    roster: readRoster_(),
     profiles: readProfiles_()
   };
 }
@@ -593,8 +600,8 @@ function cleanMulti_(v, max) {
 function setProfile_(name, age, intro, affil, ask) {
   name = clean_(name, 50);
   if (!name) throw new Error('名前が正しくありません');
-  if (findRow_(dataSheet_(), name) < 0) {
-    throw new Error('「演奏メンバー参加登録」にまだ登録されていないお名前です。先にそちらで登録してください。');
+  if (!readRoster_().some(r => r.name === name)) {
+    throw new Error('メンバー名簿に見つからないお名前です。');
   }
   age = clean_(age, 10);
   if (age && AGE_OPTIONS.indexOf(age) < 0) throw new Error('年代の指定が正しくありません');
@@ -614,4 +621,19 @@ function delProfile_(name) {
   const p = profileSheet_();
   const row = findProfileRow_(p, name);
   if (row > 0) p.deleteRow(row);
+}
+
+// ===== メンバー名簿（パートリーダー用）から、パートと氏名だけを読む =====
+// 名簿を開く負担を減らすため、5分間キャッシュする
+function readRoster_() {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('roster');
+  if (hit) return JSON.parse(hit);
+  const sh = SpreadsheetApp.openById(ROSTER_ID).getSheetByName(ROSTER_SHEET);
+  const n = sh.getLastRow() - ROSTER_FIRST_ROW + 1;
+  const list = n < 1 ? [] : sh.getRange(ROSTER_FIRST_ROW, 1, n, 2).getValues()
+    .map(r => ({ part: String(r[0]).trim(), name: String(r[1]).trim() }))
+    .filter(r => r.name);
+  cache.put('roster', JSON.stringify(list), 300);
+  return list;
 }

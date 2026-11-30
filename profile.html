@@ -68,7 +68,7 @@
     <div class="row">
       <label class="f" for="who">お名前</label>
       <select id="who"><option value="">選択してください</option></select>
-      <p class="note" style="margin:4px 0 0">上の一覧の自分のカードから選んでも、ここで直接選んでも構いません。見当たらない場合は、先に「演奏メンバー参加登録」で登録してください。</p>
+      <p class="note" style="margin:4px 0 0">上の一覧の自分のカードから選んでも、ここで直接選んでも構いません。</p>
     </div>
     <div class="row">
       <label class="f" for="age">年代</label>
@@ -97,42 +97,15 @@
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const sortJa = arr => arr.sort((a,b)=>a.localeCompare(b,"ja"));
 
-// ===== 曲・楽器の設定（index.html / Code.gs と同じ内容にそろえてください） =====
-const INSTRUMENTS = [
-  "ピッコロ（Piccolo）","フルート（Flute）","オーボエ（Oboe）","ファゴット（Bassoon）",
-  "E♭クラリネット（E♭ Clarinet）","B♭クラリネット（B♭ Clarinet）","アルトクラリネット（Alto Clarinet）",
-  "バスクラリネット（Bass Clarinet）","ソプラノサクソフォン（Soprano Saxophone）","アルトサクソフォン（Alto Saxophone）",
-  "テナーサクソフォン（Tenor Saxophone）","バリトンサクソフォン（Baritone Saxophone）","トランペット（Trumpet）",
-  "コルネット（Cornet）","ホルン（Horn in F / E♭）","トロンボーン（Trombone）","バストロンボーン（Bass Trombone）",
-  "ユーフォニアム（Euphonium）","チューバ（Tuba）","打楽器（Percussion）","コントラバス（Contrabass / String Bass）"
-];
-const GROUPS = [
-  { name:"フルート系",     items:[0,1] },
-  { name:"ダブルリード",   items:[2,3] },
-  { name:"クラリネット",   items:[4,5,6,7] },
-  { name:"サックス",       items:[8,9,10,11] },
-  { name:"トランペット系", items:[12,13] },
-  { name:"ホルン",         items:[14] },
-  { name:"トロンボーン系", items:[15,16] },
-  { name:"ユーフォニアム", items:[17] },
-  { name:"チューバ",       items:[18] },
-  { name:"打楽器",         items:[19] },
-  { name:"コントラバス",   items:[20] }
-];
-const OTHER_GROUP = "その他の楽器";
-const GROUP_NAMES = GROUPS.map(g=>g.name);
-const STD = new Set(INSTRUMENTS);
+// 名前とパートは「スーパーブラス2期 メンバー名簿」（パートリーダー用）から読み込みます（Apps Script経由）
+const API_URL = "https://script.google.com/macros/s/AKfycbyX8X-r6zzZz9zajRTqVbgt-G6ll5e5VBJa42nWpxDQAcP9_TFs4ua2BReqlkfb8aWE/exec";
 const AGE_OPTIONS = ["10代","20代","30代","40代","50代","60代","70代以上","回答しない"];
 const ASK_OPTIONS = ["はい","いいえ","場合による"];
 $("age").insertAdjacentHTML("beforeend", AGE_OPTIONS.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join(""));
 $("ask").insertAdjacentHTML("beforeend", ASK_OPTIONS.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join(""));
 
-// Apps Script のウェブアプリURL（index.html と同じものを指定してください）
-const API_URL = "https://script.google.com/macros/s/AKfycbyX8X-r6zzZz9zajRTqVbgt-G6ll5e5VBJa42nWpxDQAcP9_TFs4ua2BReqlkfb8aWE/exec";
-
-let members = [], overrides = {}, order = { groups:[], insts:[] }, aliases = { insts:{}, groups:{} }, profiles = {};
+let roster = [], profiles = {};
 
 async function callApi(body){
   const opt = body ? { method:"POST", body:JSON.stringify(body) } : {};
@@ -142,67 +115,42 @@ async function callApi(body){
   return j;
 }
 function applyState(j){
-  members = j.members || []; overrides = j.groups || {};
-  const o = j.order || {}; order = { groups:Array.isArray(o.groups)?o.groups:[], insts:Array.isArray(o.insts)?o.insts:[] };
-  const a = j.aliases || {}; aliases = { insts:a.insts||{}, groups:a.groups||{} };
+  roster = Array.isArray(j.roster) ? j.roster : [];
   profiles = j.profiles || {};
 }
 
-const dispInst = n => aliases.insts[n] || n;
-const dispShort = n => aliases.insts[n] || String(n).replace(/（.*$/, "");
-const dispGrp = g => aliases.groups[g] || g;
-const stdGroupOf = {};
-GROUPS.forEach(g => g.items.forEach(i => { stdGroupOf[INSTRUMENTS[i]] = g.name; }));
-function customMap(){
-  const map = {};
-  members.forEach(m=>{ if(!STD.has(m.inst) && !(m.inst in map)) map[m.inst] = (m.grp && m.grp.trim()) ? m.grp : OTHER_GROUP; });
-  members.forEach(m=>Object.values(m.songInst||{}).forEach(n=>{ if(n && !STD.has(n) && !(n in map)) map[n] = OTHER_GROUP; }));
-  return map;
-}
-const baseGroup = n => STD.has(n) ? stdGroupOf[n] : (customMap()[n] || OTHER_GROUP);
-const groupOf = n => overrides[n] || baseGroup(n);
-const applyOrder = (base, saved) => {
-  const have = new Set(base);
-  const listed = [...new Set(saved)].filter(n => have.has(n));
-  const ls = new Set(listed);
-  return listed.concat(base.filter(n => !ls.has(n)));
-};
-const allInstruments = () => applyOrder(INSTRUMENTS.concat(sortJa(Object.keys(customMap()))), order.insts);
-const createdGroups = () => sortJa([...new Set(allInstruments().map(groupOf))].filter(g => !GROUP_NAMES.includes(g) && g!==OTHER_GROUP));
-const allGroupNames = () => applyOrder(GROUP_NAMES.concat(createdGroups(), [OTHER_GROUP]), order.groups);
-
-// 登録名から「苗字」と「名」を推測する
-// スペース（全角含む）で区切られていればその通りに、無ければ先頭2文字を苗字とみなす
+// 苗字が1文字・3文字で、姓と名の間にスペースが無い人（自動では切り分けられないもの）
+const SURNAME_FIX = { "高野谷郁美":"高野谷", "長谷川奈保":"長谷川", "岡司":"岡", "倭美貴":"倭", "堀健太郎":"堀" };
+// 登録名から「苗字」と「名」を推測する（スペース区切りがあればそれに従い、無ければ先頭2文字を苗字とみなす）
 function nameParts(name){
   const s = String(name).trim();
+  if(SURNAME_FIX[s]) return { sei: SURNAME_FIX[s], mei: s.slice(SURNAME_FIX[s].length) };
   const parts = s.split(/[\s　]+/).filter(Boolean);
   if(parts.length >= 2) return { sei: parts[0], mei: parts.slice(1).join("") };
   if(s.length >= 3) return { sei: s.slice(0, 2), mei: s.slice(2) };
   return { sei: s, mei: "" };
 }
-// 苗字が重なる人がいる場合だけ、名の頭文字を添えて区別できるようにする
+// 苗字が重なる人がいる場合だけ、名の頭文字を添える（頭文字も重なるときは2文字まで）
 function surnameLabeler(){
-  const count = {};
-  members.forEach(m => { const sei = nameParts(m.name).sei; count[sei] = (count[sei] || 0) + 1; });
+  const bySei = {};
+  roster.forEach(r => { const p = nameParts(r.name); (bySei[p.sei] = bySei[p.sei] || []).push(p.mei); });
   return name => {
     const { sei, mei } = nameParts(name);
-    return (count[sei] > 1 && mei) ? `${sei}（${mei.charAt(0)}）` : sei;
+    const others = bySei[sei] || [];
+    if(others.length < 2 || !mei) return sei;
+    const sameInitial = others.filter(m => m.charAt(0) === mei.charAt(0)).length > 1;
+    return `${sei}（${sameInitial ? mei.slice(0, 2) : mei.charAt(0)}）`;
   };
 }
 
 function buildWho(){
   const sel = $("who"), cur = sel.value;
-  const names = sortJa(members.map(m=>m.name).slice());
   sel.innerHTML = '<option value="">選択してください</option>' +
-    names.map(n=>{
-      const m = members.find(x=>x.name===n);
-      return `<option value="${esc(n)}">${esc(n)}（${esc(dispShort(m.inst))}）</option>`;
-    }).join("");
+    roster.map(r=>`<option value="${esc(r.name)}">${esc(r.name)}（${esc(r.part)}）</option>`).join("");
   sel.value = cur; if(sel.value !== cur) sel.value = "";
 }
 function loadMine(){
-  const name = $("who").value;
-  const p = profiles[name] || {};
+  const p = profiles[$("who").value] || {};
   $("age").value = p.age || ""; if($("age").value !== (p.age||"")) $("age").value = "";
   $("affil").value = p.affil || "";
   $("intro").value = p.intro || "";
@@ -237,52 +185,47 @@ $("save").onclick = async () => {
 $("clearMine").onclick = async () => {
   const name = $("who").value;
   if(!name){ setMsg("お名前を選んでください。"); return; }
-  if(!confirm(`${name} さんの追加の紹介（年代・所属・自己紹介・回答）を削除します。よろしいですか？\n※「演奏メンバー参加登録」の登録自体は削除されません。`)) return;
+  if(!confirm(`${name} さんの紹介（年代・所属・自己紹介・回答）を削除します。よろしいですか？`)) return;
   busy = true; setMsg("削除しています…", true);
   try {
     const j = await callApi({ action:"deleteProfile", name });
     applyState(j); render(); $("who").value = name; loadMine();
-    setMsg("追加の紹介を削除しました。", true);
+    setMsg("紹介を削除しました。", true);
   } catch(e){ setMsg("削除できませんでした：" + e.message); }
   finally { busy = false; }
 };
 
 function render(){
   buildWho();
-  $("count").textContent = members.length;
-  if(!members.length){ $("list").innerHTML = '<p class="empty">まだ登録がありません。</p>'; return; }
-  const insts = allInstruments();
+  $("count").textContent = roster.length;
+  if(!roster.length){ $("list").innerHTML = '<p class="empty">名簿を読み込めませんでした。</p>'; return; }
   const label = surnameLabeler();
-  let html = "";
-  allGroupNames().forEach(gn=>{
-    const names = insts.filter(n=>groupOf(n)===gn);
-    const ms = members.filter(m=>names.includes(m.inst)).slice().sort((a,b)=>a.name.localeCompare(b.name,"ja"));
-    if(!ms.length) return;
-    html += `<p class="grp-title">${esc(dispGrp(gn))}</p><div class="grid">` +
-      ms.map(m=>{
-        const p = profiles[m.name] || {};
-        const hasExtra = p.age || p.intro || p.affil || p.ask;
-        const rows = [];
-        if(p.age) rows.push(`<p><b>年代：</b>${esc(p.age)}</p>`);
-        if(p.affil) rows.push(`<p><b>所属：</b>${esc(p.affil)}</p>`);
-        if(p.intro) rows.push(`<p><b>ひとこと：</b>${esc(p.intro).replace(/\n/g,"<br>")}</p>`);
-        if(p.ask) rows.push(`<p><b>演奏のことを聞いてもいいか：</b>${esc(p.ask)}</p>`);
-        return `<div class="mcard"><div class="inst">${esc(dispShort(m.inst))}</div><div class="nm">${esc(label(m.name))}</div>` +
-          (hasExtra ? `<details><summary>紹介を見る</summary><div class="extra">${rows.join("")}</div></details>` : "") +
-          `<button class="sub editme" data-name="${esc(m.name)}">${hasExtra ? "紹介を編集する" : "紹介を書く"}</button>` +
-          `</div>`;
-      }).join("") + `</div>`;
-  });
-  $("list").innerHTML = html || '<p class="empty">まだ登録がありません。</p>';
+  // 名簿の並び順のまま、パートごとにまとめる
+  const parts = [];
+  const byPart = {};
+  roster.forEach(r => { if(!byPart[r.part]){ byPart[r.part] = []; parts.push(r.part); } byPart[r.part].push(r); });
+  $("list").innerHTML = parts.map(part =>
+    `<p class="grp-title">${esc(part)}</p><div class="grid">` +
+    byPart[part].map(r => {
+      const p = profiles[r.name] || {};
+      const hasExtra = p.age || p.intro || p.affil || p.ask;
+      const rows = [];
+      if(p.age) rows.push(`<p><b>年代：</b>${esc(p.age)}</p>`);
+      if(p.affil) rows.push(`<p><b>所属：</b>${esc(p.affil)}</p>`);
+      if(p.intro) rows.push(`<p><b>ひとこと：</b>${esc(p.intro).replace(/\n/g,"<br>")}</p>`);
+      if(p.ask) rows.push(`<p><b>演奏のことを聞いてもいいか：</b>${esc(p.ask)}</p>`);
+      return `<div class="mcard"><div class="inst">${esc(r.part)}</div><div class="nm">${esc(label(r.name))}</div>` +
+        (hasExtra ? `<details><summary>紹介を見る</summary><div class="extra">${rows.join("")}</div></details>` : "") +
+        `<button class="sub editme" data-name="${esc(r.name)}">${hasExtra ? "紹介を編集する" : "紹介を書く"}</button>` +
+        `</div>`;
+    }).join("") + `</div>`
+  ).join("");
 }
 
 (async function init(){
   setMsg("読み込んでいます…", true);
   try {
-    const res = await fetch(API_URL);
-    const j = await res.json();
-    if(!j.ok) throw new Error(j.error || "読み込みに失敗しました");
-    applyState(j); render();
+    applyState(await callApi(null)); render();
     setMsg("", true);
   } catch(e){ setMsg("読み込めませんでした：" + e.message); }
 })();
