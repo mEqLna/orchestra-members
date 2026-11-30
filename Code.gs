@@ -21,7 +21,7 @@ const ALIASES = '名称変更'; // 楽器名・グループ名の変更（全員
 const PROFILES = '公開プロフィール'; // メンバー紹介ページ（profile.html）用の追加情報。本人が入力し、全員で共有
 
 // メンバー紹介ページの名前・楽器は「スーパーブラス2期 メンバー名簿」（パートリーダー用）から読み込む
-// 使うのはA列（パート）とB列（氏名）だけ。7行目からがメンバー
+// 使うのはA列（パート）・B列（氏名）・D列（新規／継続）。7行目からがメンバー
 const ROSTER_ID = '153bWXCcQKBGz2McWlyrzaEnTiioeC3LmOeP1079A0MM';
 const ROSTER_SHEET = '名簿';
 const ROSTER_FIRST_ROW = 7;
@@ -631,17 +631,18 @@ function delProfile_(name) {
   if (row > 0) p.deleteRow(row);
 }
 
-// ===== メンバー名簿（パートリーダー用）から、パートと氏名だけを読む =====
+// ===== メンバー名簿（パートリーダー用）から、パート・氏名・新規／継続を読む =====
 // 名簿を開く負担を減らすため、5分間キャッシュする
 function readRoster_() {
   const cache = CacheService.getScriptCache();
-  const hit = cache.get('roster');
+  const hit = cache.get('roster2');
   if (hit) return JSON.parse(hit);
   const sh = SpreadsheetApp.openById(ROSTER_ID).getSheetByName(ROSTER_SHEET);
   const n = sh.getLastRow() - ROSTER_FIRST_ROW + 1;
-  const list = n < 1 ? [] : sh.getRange(ROSTER_FIRST_ROW, 1, n, 2).getValues()
-    .map(r => ({ part: String(r[0]).trim(), name: String(r[1]).trim() }))
+  // A列パート・B列氏名・D列新規／継続（C列の役割は使わない）
+  const list = n < 1 ? [] : sh.getRange(ROSTER_FIRST_ROW, 1, n, 4).getValues()
+    .map(r => ({ part: String(r[0]).trim(), name: String(r[1]).trim(), status: String(r[3]).trim() }))
     .filter(r => r.name);
-  cache.put('roster', JSON.stringify(list), 300);
+  cache.put('roster2', JSON.stringify(list), 300);
   return list;
 }

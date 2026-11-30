@@ -42,6 +42,10 @@
   .ride span { width:17px; height:18px; line-height:18px; text-align:center; font-size:.7rem; border-radius:4px; border:1px solid var(--line); color:#bbb; background:#fff; }
   .ride span.on { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700; }
   .ride span.alt { background:#e8a33d; border-color:#e8a33d; }
+  .mcard .inst { display:flex; justify-content:space-between; align-items:center; gap:6px; }
+  .st { font-size:.68rem; font-weight:700; padding:0 6px; border-radius:4px; line-height:1.5; }
+  .st-new  { color:#fff; background:#e07b39; }
+  .st-cont { color:#555; background:#e8e5dc; }
   .tags { display:flex; flex-wrap:wrap; gap:3px; margin-top:5px; }
   .tag2 { display:inline-block; padding:1px 7px; border-radius:999px; font-size:.7rem; font-weight:600; border:1px solid; white-space:nowrap; }
   .t-new   { color:#b5591a; border-color:#f0c29e; background:#fdf1e7; }
@@ -77,7 +81,7 @@
 <div class="wrap">
   <nav class="nav"><a href="./">参加登録・集計</a><a href="profile.html" class="cur">メンバー紹介</a></nav>
   <h1>メンバー紹介</h1>
-  <p class="intro">担当楽器と苗字の一覧です。参加されるみなさんは、下のフォームからご自身の紹介（年代・所属・自己紹介・ひとことタグ）を追加できます。入力は任意です。</p>
+  <p class="intro">担当楽器・苗字・新規／継続の一覧です。参加されるみなさんは、下のフォームからご自身の紹介（年代・所属・自己紹介・ひとことタグ）を追加できます。入力は任意です。</p>
 
   <div class="card">
     <h2>メンバー一覧（<span id="count">0</span>名）</h2>
@@ -319,7 +323,7 @@ function render(){
       if(p.age) rows.push(`<p><b>年代：</b>${esc(p.age)}</p>`);
       if(p.affil) rows.push(`<p><b>所属：</b>${esc(p.affil)}</p>`);
       if(p.intro) rows.push(`<p><b>ひとこと：</b>${esc(p.intro).replace(/\n/g,"<br>")}</p>`);
-      return `<div class="mcard"><div class="inst">${esc(r.part)}</div><div class="nm">${esc(label(r.name))}</div>` +
+      return `<div class="mcard"><div class="inst">${esc(r.part)}${r.status ? `<span class="st ${r.status === "新規" ? "st-new" : "st-cont"}">${esc(r.status)}</span>` : ""}</div><div class="nm">${esc(label(r.name))}</div>` +
         (splitTags(p.ask).length ? `<div class="tags">${splitTags(p.ask).map(v => `<span class="tag2 ${tagCls(v)}">${esc(v)}</span>`).join("")}</div>` : "") + rideHtml(r.name) +
         (hasExtra ? `<details><summary>紹介を見る</summary><div class="extra">${rows.join("")}</div></details>` : "") +
         `<button class="sub editme" data-name="${esc(r.name)}">${(hasExtra || p.ask) ? "紹介を編集する" : "紹介を書く"}</button>` +
