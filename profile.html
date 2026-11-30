@@ -167,10 +167,23 @@ const allInstruments = () => applyOrder(INSTRUMENTS.concat(sortJa(Object.keys(cu
 const createdGroups = () => sortJa([...new Set(allInstruments().map(groupOf))].filter(g => !GROUP_NAMES.includes(g) && g!==OTHER_GROUP));
 const allGroupNames = () => applyOrder(GROUP_NAMES.concat(createdGroups(), [OTHER_GROUP]), order.groups);
 
-// 登録名から苗字を推測する（スペースで区切られていればその最初の部分、無ければ氏名をそのまま使う）
-function surnameOf(name){
-  const parts = String(name).trim().split(/[\s　]+/).filter(Boolean);
-  return parts[0] || name;
+// 登録名から「苗字」と「名」を推測する
+// スペース（全角含む）で区切られていればその通りに、無ければ先頭2文字を苗字とみなす
+function nameParts(name){
+  const s = String(name).trim();
+  const parts = s.split(/[\s　]+/).filter(Boolean);
+  if(parts.length >= 2) return { sei: parts[0], mei: parts.slice(1).join("") };
+  if(s.length >= 3) return { sei: s.slice(0, 2), mei: s.slice(2) };
+  return { sei: s, mei: "" };
+}
+// 苗字が重なる人がいる場合だけ、名の頭文字を添えて区別できるようにする
+function surnameLabeler(){
+  const count = {};
+  members.forEach(m => { const sei = nameParts(m.name).sei; count[sei] = (count[sei] || 0) + 1; });
+  return name => {
+    const { sei, mei } = nameParts(name);
+    return (count[sei] > 1 && mei) ? `${sei}（${mei.charAt(0)}）` : sei;
+  };
 }
 
 function buildWho(){
@@ -235,6 +248,7 @@ function render(){
   $("count").textContent = members.length;
   if(!members.length){ $("list").innerHTML = '<p class="empty">まだ登録がありません。</p>'; return; }
   const insts = allInstruments();
+  const label = surnameLabeler();
   let html = "";
   allGroupNames().forEach(gn=>{
     const names = insts.filter(n=>groupOf(n)===gn);
@@ -249,7 +263,7 @@ function render(){
         if(p.affil) rows.push(`<p><b>所属：</b>${esc(p.affil)}</p>`);
         if(p.intro) rows.push(`<p><b>ひとこと：</b>${esc(p.intro).replace(/\n/g,"<br>")}</p>`);
         if(p.ask) rows.push(`<p><b>演奏のことを聞いてもいいか：</b>${esc(p.ask)}</p>`);
-        return `<div class="mcard"><div class="inst">${esc(dispShort(m.inst))}</div><div class="nm">${esc(surnameOf(m.name))}</div>` +
+        return `<div class="mcard"><div class="inst">${esc(dispShort(m.inst))}</div><div class="nm">${esc(label(m.name))}</div>` +
           (hasExtra ? `<details><summary>紹介を見る</summary><div class="extra">${rows.join("")}</div></details>` : "") +
           `<button class="sub editme" data-name="${esc(m.name)}">${hasExtra ? "紹介を編集する" : "紹介を書く"}</button>` +
           `</div>`;
