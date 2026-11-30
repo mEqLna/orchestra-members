@@ -49,7 +49,9 @@
   .t-exp   { color:#6b5a1e; border-color:#d9cb8f; background:#f8f4e1; }
   .t-want  { color:#2b5d8a; border-color:#9bb9d3; background:#eaf2f9; }
   .t-give  { color:#287a3e; border-color:#9fcfab; background:#eaf6ed; }
+  .t-share { color:#7a4a9a; border-color:#c9add9; background:#f4edf9; }
   .t-talk  { color:#a83c6b; border-color:#e5a9c3; background:#fcedf3; }
+  .t-calm  { color:#3f6b78; border-color:#a9cbd4; background:#ecf5f7; }
   .t-focus { color:#666;    border-color:#ccc;    background:#f3f3f3; }
   .checks { border:1px solid var(--line); border-radius:6px; padding:8px 12px; margin:0 0 8px; }
   .checks legend { font-size:.85rem; font-weight:600; padding:0 4px; }
@@ -129,13 +131,25 @@ const TAG_GROUPS = [
   { title:"演奏について", items:[
     { v:"初心者です！", cls:"t-new" },
     { v:"合奏経験浅め", cls:"t-ens" },
+    { v:"ブランクあり・久しぶりです", cls:"t-ens" },
+    { v:"譜読みに時間がかかります", cls:"t-ens" },
     { v:"経験長め", cls:"t-exp" },
+    { v:"持ち替えもします", cls:"t-exp" },
     { v:"演奏について相談したい", cls:"t-want" },
-    { v:"気軽に相談してください", cls:"t-give" }
+    { v:"気軽に相談してください", cls:"t-give" },
+    { v:"楽器・道具の話が好き（リード、マウスピースなど）", cls:"t-share" },
+    { v:"基礎練・ロングトーン一緒にやりませんか", cls:"t-share" }
   ]},
   { title:"メンバー間交流について", items:[
     { v:"気軽に話しかけて", cls:"t-talk" },
-    { v:"練習に集中したい", cls:"t-focus" }
+    { v:"人見知りです（でも話したい）", cls:"t-talk" },
+    { v:"休憩時間なら話せます", cls:"t-calm" },
+    { v:"練習に集中したい", cls:"t-focus" },
+    { v:"練習のあとごはん行きたい", cls:"t-talk" },
+    { v:"同じ楽器の人と話したい", cls:"t-share" },
+    { v:"他の楽器の人とも話したい", cls:"t-share" },
+    { v:"送迎・相乗りできます", cls:"t-give" },
+    { v:"相乗りを探しています", cls:"t-want" }
   ]}
 ];
 const TAGS = TAG_GROUPS.flatMap(g => g.items);

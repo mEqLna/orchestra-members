@@ -28,7 +28,7 @@ const ROSTER_FIRST_ROW = 7;
 
 const AGE_OPTIONS = ['10代', '20代', '30代', '40代', '50代', '60代', '70代以上', '回答しない'];
 // ひとことタグ（複数選択。「、」区切りで保存）
-const ASK_OPTIONS = ['初心者です！', '合奏経験浅め', '経験長め', '演奏について相談したい', '気軽に相談してください', '気軽に話しかけて', '練習に集中したい'];
+const ASK_OPTIONS = ['初心者です！', '合奏経験浅め', 'ブランクあり・久しぶりです', '譜読みに時間がかかります', '経験長め', '持ち替えもします', '演奏について相談したい', '気軽に相談してください', '楽器・道具の話が好き（リード、マウスピースなど）', '基礎練・ロングトーン一緒にやりませんか', '気軽に話しかけて', '人見知りです（でも話したい）', '休憩時間なら話せます', '練習に集中したい', '練習のあとごはん行きたい', '同じ楽器の人と話したい', '他の楽器の人とも話したい', '送迎・相乗りできます', '相乗りを探しています'];
 
 const SONGS = [
   { id: 'M1', title: 'A. リード：セカンド・センチュリー' },
@@ -611,7 +611,7 @@ function setProfile_(name, age, intro, affil, ask) {
   name = hit.name;
   age = clean_(age, 10);
   if (age && AGE_OPTIONS.indexOf(age) < 0) throw new Error('年代の指定が正しくありません');
-  const picked = clean_(ask, 300).split('、').map(v => v.trim()).filter(v => v);
+  const picked = clean_(ask, 600).split('、').map(v => v.trim()).filter(v => v);
   if (picked.some(v => ASK_OPTIONS.indexOf(v) < 0)) throw new Error('選択肢が正しくありません');
   ask = ASK_OPTIONS.filter(v => picked.indexOf(v) >= 0).join('、');
   affil = clean_(affil, 60);
