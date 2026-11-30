@@ -42,6 +42,11 @@
   .ride span { width:17px; height:18px; line-height:18px; text-align:center; font-size:.7rem; border-radius:4px; border:1px solid var(--line); color:#bbb; background:#fff; }
   .ride span.on { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700; }
   .ride span.alt { background:#e8a33d; border-color:#e8a33d; }
+  .ask { display:inline-block; margin-top:5px; padding:1px 8px; border-radius:999px; font-size:.72rem; font-weight:600; border:1px solid; }
+  .ask-want  { color:#2b5d8a; border-color:#9bb9d3; background:#eaf2f9; }
+  .ask-give  { color:#287a3e; border-color:#9fcfab; background:#eaf6ed; }
+  .ask-share { color:#7a4a9a; border-color:#c9add9; background:#f4edf9; }
+  .ask-busy  { color:#777;    border-color:#ccc;    background:#f3f3f3; }
   .ride-none { margin-top:6px; font-size:.75rem; color:#aaa; }
   .legend { font-size:.8rem; color:var(--sub); margin:0 0 12px; line-height:1.8; }
   .legend .ride { display:inline-flex; margin:0 2px; vertical-align:middle; }
@@ -62,7 +67,7 @@
 <div class="wrap">
   <nav class="nav"><a href="./">参加登録・集計</a><a href="profile.html" class="cur">メンバー紹介</a></nav>
   <h1>メンバー紹介</h1>
-  <p class="intro">担当楽器と苗字の一覧です。参加されるみなさんは、下のフォームからご自身の紹介（年代・所属・自己紹介・演奏のことを聞いてもいいか）を追加できます。入力は任意です。</p>
+  <p class="intro">担当楽器と苗字の一覧です。参加されるみなさんは、下のフォームからご自身の紹介（年代・所属・自己紹介・演奏についてのスタンス）を追加できます。入力は任意です。</p>
 
   <div class="card">
     <h2>メンバー一覧（<span id="count">0</span>名）</h2>
@@ -91,7 +96,8 @@
       <textarea id="intro" maxlength="400" placeholder="一言どうぞ（400文字以内）"></textarea>
     </div>
     <div class="row">
-      <label class="f" for="ask">演奏のことを聞いてもいいですか？</label>
+      <label class="f" for="ask">演奏について</label>
+      <p class="note" style="margin:0 0 6px">練習中に声をかけ合うときの目安になります。カードに表示されます。</p>
       <select id="ask"><option value="">選択してください（無回答も可）</option></select>
     </div>
     <div class="actions">
@@ -109,7 +115,15 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 // 名前とパートは「スーパーブラス2期 メンバー名簿」（パートリーダー用）から読み込みます（Apps Script経由）
 const API_URL = "https://script.google.com/macros/s/AKfycbyX8X-r6zzZz9zajRTqVbgt-G6ll5e5VBJa42nWpxDQAcP9_TFs4ua2BReqlkfb8aWE/exec";
 const AGE_OPTIONS = ["10代","20代","30代","40代","50代","60代","70代以上","回答しない"];
-const ASK_OPTIONS = ["はい","いいえ","場合による"];
+// 演奏についてのスタンス（Code.gs の ASK_OPTIONS と同じ内容にそろえてください）。cls はカードの色分け用
+const ASK = [
+  { v:"相談に乗ってほしい", cls:"ask-want" },
+  { v:"相談に乗ります", cls:"ask-give" },
+  { v:"お互いに情報交換したい", cls:"ask-share" },
+  { v:"今は自分の演奏で手一杯です", cls:"ask-busy" }
+];
+const ASK_OPTIONS = ASK.map(a=>a.v);
+const askCls = v => (ASK.find(a=>a.v===v) || {}).cls || "";
 $("age").insertAdjacentHTML("beforeend", AGE_OPTIONS.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join(""));
 $("ask").insertAdjacentHTML("beforeend", ASK_OPTIONS.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join(""));
 
@@ -253,15 +267,15 @@ function render(){
     `<p class="grp-title">${esc(part)}</p><div class="grid">` +
     byPart[part].map(r => {
       const p = profiles[r.name] || {};
-      const hasExtra = p.age || p.intro || p.affil || p.ask;
+      const hasExtra = p.age || p.intro || p.affil;
       const rows = [];
       if(p.age) rows.push(`<p><b>年代：</b>${esc(p.age)}</p>`);
       if(p.affil) rows.push(`<p><b>所属：</b>${esc(p.affil)}</p>`);
       if(p.intro) rows.push(`<p><b>ひとこと：</b>${esc(p.intro).replace(/\n/g,"<br>")}</p>`);
-      if(p.ask) rows.push(`<p><b>演奏のことを聞いてもいいか：</b>${esc(p.ask)}</p>`);
-      return `<div class="mcard"><div class="inst">${esc(r.part)}</div><div class="nm">${esc(label(r.name))}</div>` + rideHtml(r.name) +
+      return `<div class="mcard"><div class="inst">${esc(r.part)}</div><div class="nm">${esc(label(r.name))}</div>` +
+        (p.ask ? `<div class="ask ${askCls(p.ask)}">${esc(p.ask)}</div>` : "") + rideHtml(r.name) +
         (hasExtra ? `<details><summary>紹介を見る</summary><div class="extra">${rows.join("")}</div></details>` : "") +
-        `<button class="sub editme" data-name="${esc(r.name)}">${hasExtra ? "紹介を編集する" : "紹介を書く"}</button>` +
+        `<button class="sub editme" data-name="${esc(r.name)}">${(hasExtra || p.ask) ? "紹介を編集する" : "紹介を書く"}</button>` +
         `</div>`;
     }).join("") + `</div>`
   ).join("");

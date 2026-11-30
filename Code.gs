@@ -27,7 +27,7 @@ const ROSTER_SHEET = '名簿';
 const ROSTER_FIRST_ROW = 7;
 
 const AGE_OPTIONS = ['10代', '20代', '30代', '40代', '50代', '60代', '70代以上', '回答しない'];
-const ASK_OPTIONS = ['はい', 'いいえ', '場合による'];
+const ASK_OPTIONS = ['相談に乗ってほしい', '相談に乗ります', 'お互いに情報交換したい', '今は自分の演奏で手一杯です'];
 
 const SONGS = [
   { id: 'M1', title: 'A. リード：セカンド・センチュリー' },
@@ -546,12 +546,12 @@ function songInstOf_(r, inst) {
 }
 
 // ===== メンバー紹介ページ（profile.html）向けの追加プロフィール =====
-// 「公開プロフィール」シート：A名前 B年代 C自己紹介 D所属 E演奏のことを聞いてもいいか F更新日時
+// 「公開プロフィール」シート：A名前 B年代 C自己紹介 D所属 E演奏について F更新日時
 // 本人が入力する任意項目。登録データ（名前・楽器）そのものはここでは変更しない。
 function ensureProfiles_(ss) {
   let p = ss.getSheetByName(PROFILES);
   if (!p) p = ss.insertSheet(PROFILES);
-  p.getRange(1, 1, 1, 6).setValues([['名前', '年代', '自己紹介', '所属', '演奏のことを聞いてもいいか', '更新日時']])
+  p.getRange(1, 1, 1, 6).setValues([['名前', '年代', '自己紹介', '所属', '演奏について', '更新日時']])
     .setFontWeight('bold').setBackground('#f0ede4');
   p.getRange('A:E').setNumberFormat('@');
   p.getRange(2, 6, p.getMaxRows() - 1, 1).setNumberFormat('yyyy/mm/dd hh:mm');
@@ -605,7 +605,7 @@ function setProfile_(name, age, intro, affil, ask) {
   }
   age = clean_(age, 10);
   if (age && AGE_OPTIONS.indexOf(age) < 0) throw new Error('年代の指定が正しくありません');
-  ask = clean_(ask, 10);
+  ask = clean_(ask, 30);
   if (ask && ASK_OPTIONS.indexOf(ask) < 0) throw new Error('選択肢が正しくありません');
   affil = clean_(affil, 60);
   intro = cleanMulti_(intro, 400);
