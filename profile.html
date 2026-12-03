@@ -141,7 +141,7 @@ const TAG_GROUPS = [
     { v:"持ち替えもします", cls:"t-exp" },
     { v:"演奏について相談したい", cls:"t-want" },
     { v:"気軽に相談してください", cls:"t-give" },
-    { v:"楽器・道具の話が好き（リード・マウスピースなど）", cls:"t-share" },
+    { v:"楽器・道具の話が好き", cls:"t-share" },
     { v:"基礎練・ロングトーン一緒にやりませんか", cls:"t-share" }
   ]},
   { title:"メンバー間交流について", items:[
@@ -159,7 +159,9 @@ const TAG_GROUPS = [
 const TAGS = TAG_GROUPS.flatMap(g => g.items);
 const tagCls = v => (TAGS.find(t => t.v === v) || {}).cls || "";
 // 保存形式は「、」区切りの1つの文字列。並びは選択肢の順にそろえる
-const splitTags = s => String(s || "").split("、").filter(v => TAGS.some(t => t.v === v));
+// 以前の表記で保存されたタグも、今の表記に読み替えて表示する
+const TAG_RENAMED = { "楽器・道具の話が好き（リード・マウスピースなど）":"楽器・道具の話が好き" };
+const splitTags = s => String(s || "").split("、").map(v => TAG_RENAMED[v] || v).filter(v => TAGS.some(t => t.v === v));
 $("tagBox").innerHTML = TAG_GROUPS.map(g =>
   `<fieldset class="checks"><legend>${esc(g.title)}</legend>` +
   g.items.map(t => `<label><input type="checkbox" class="tagcb" value="${esc(t.v)}">${esc(t.v)}</label>`).join("") +
