@@ -203,7 +203,7 @@ const SONGS = [
   // M10は未定のため省略。決まったら { id:"M10", title:"曲名" } を追加してください。
 ];
 const INSTRUMENTS = [
-  "ピッコロ（Piccolo）","フルート（Flute）","オーボエ（Oboe）","ファゴット（Bassoon）",
+  "ピッコロ（Piccolo）","フルート（Flute）","オーボエ（Oboe）","イングリッシュホルン（English Horn）","ファゴット（Bassoon）","コントラファゴット（Contrabassoon）",
   "E♭クラリネット（E♭ Clarinet）","B♭クラリネット（B♭ Clarinet）","アルトクラリネット（Alto Clarinet）",
   "バスクラリネット（Bass Clarinet）","ソプラノサクソフォン（Soprano Saxophone）","アルトサクソフォン（Alto Saxophone）",
   "テナーサクソフォン（Tenor Saxophone）","バリトンサクソフォン（Baritone Saxophone）","トランペット（Trumpet）",
@@ -213,16 +213,16 @@ const INSTRUMENTS = [
 // 階層表示のグループ（items は INSTRUMENTS の番号。1つだけのものは単独表示）
 const GROUPS = [
   { name:"フルート系",     items:[0,1] },        // ピッコロ・フルート
-  { name:"ダブルリード",   items:[2,3] },        // オーボエ・ファゴット
-  { name:"クラリネット",   items:[4,5,6,7] },    // E♭・B♭・アルト・バス
-  { name:"サックス",       items:[8,9,10,11] },  // ソプラノ・アルト・テナー・バリトン
-  { name:"トランペット系", items:[12,13] },      // トランペット・コルネット
-  { name:"ホルン",         items:[14] },
-  { name:"トロンボーン系", items:[15,16] },      // トロンボーン・バストロンボーン
-  { name:"ユーフォニアム", items:[17] },
-  { name:"チューバ",       items:[18] },
-  { name:"打楽器",         items:[19] },
-  { name:"コントラバス",   items:[20] }
+  { name:"ダブルリード",   items:[2,3,4,5] },        // オーボエ・イングリッシュホルン・ファゴット・コントラファゴット
+  { name:"クラリネット",   items:[6,7,8,9] },    // E♭・B♭・アルト・バス
+  { name:"サックス",       items:[10,11,12,13] },  // ソプラノ・アルト・テナー・バリトン
+  { name:"トランペット系", items:[14,15] },      // トランペット・コルネット
+  { name:"ホルン",         items:[16] },
+  { name:"トロンボーン系", items:[17,18] },      // トロンボーン・バストロンボーン
+  { name:"ユーフォニアム", items:[19] },
+  { name:"チューバ",       items:[20] },
+  { name:"打楽器",         items:[21] },
+  { name:"コントラバス",   items:[22] }
 ];
 // Apps Script のウェブアプリURL（…/exec）をここに貼り付けます。
 // 空のままだと、このブラウザ内だけに保存するお試しモードで動きます。

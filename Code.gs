@@ -43,7 +43,7 @@ const SONGS = [
 ];
 
 const INSTRUMENTS = [
-  'ピッコロ（Piccolo）', 'フルート（Flute）', 'オーボエ（Oboe）', 'ファゴット（Bassoon）',
+  'ピッコロ（Piccolo）', 'フルート（Flute）', 'オーボエ（Oboe）', 'イングリッシュホルン（English Horn）', 'ファゴット（Bassoon）', 'コントラファゴット（Contrabassoon）',
   'E♭クラリネット（E♭ Clarinet）', 'B♭クラリネット（B♭ Clarinet）', 'アルトクラリネット（Alto Clarinet）',
   'バスクラリネット（Bass Clarinet）', 'ソプラノサクソフォン（Soprano Saxophone）', 'アルトサクソフォン（Alto Saxophone）',
   'テナーサクソフォン（Tenor Saxophone）', 'バリトンサクソフォン（Baritone Saxophone）', 'トランペット（Trumpet）',
@@ -54,16 +54,16 @@ const INSTRUMENTS = [
 // 集計シートの階層。items は INSTRUMENTS の番号
 const GROUPS = [
   { name: 'フルート系', items: [0, 1] },
-  { name: 'ダブルリード', items: [2, 3] }, // オーボエ・ファゴット
-  { name: 'クラリネット', items: [4, 5, 6, 7] },
-  { name: 'サックス', items: [8, 9, 10, 11] },
-  { name: 'トランペット系', items: [12, 13] },
-  { name: 'ホルン', items: [14] },
-  { name: 'トロンボーン系', items: [15, 16] },
-  { name: 'ユーフォニアム', items: [17] },
-  { name: 'チューバ', items: [18] },
-  { name: '打楽器', items: [19] },
-  { name: 'コントラバス', items: [20] }
+  { name: 'ダブルリード', items: [2, 3, 4, 5] }, // オーボエ・イングリッシュホルン・ファゴット・コントラファゴット
+  { name: 'クラリネット', items: [6, 7, 8, 9] },
+  { name: 'サックス', items: [10, 11, 12, 13] },
+  { name: 'トランペット系', items: [14, 15] },
+  { name: 'ホルン', items: [16] },
+  { name: 'トロンボーン系', items: [17, 18] },
+  { name: 'ユーフォニアム', items: [19] },
+  { name: 'チューバ', items: [20] },
+  { name: '打楽器', items: [21] },
+  { name: 'コントラバス', items: [22] }
 ];
 
 const OTHER_GROUP = 'その他の楽器';
