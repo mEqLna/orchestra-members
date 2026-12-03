@@ -81,21 +81,14 @@
 <div class="wrap">
   <nav class="nav"><a href="./">参加登録・集計</a><a href="profile.html" class="cur">メンバー紹介</a></nav>
   <h1>メンバー紹介</h1>
-  <p class="intro">担当楽器・苗字・新規／継続の一覧です。参加されるみなさんは、下のフォームからご自身の紹介（年代・所属・自己紹介・ひとことタグ）を追加できます。入力は任意です。</p>
-
-  <div class="card">
-    <h2>メンバー一覧（<span id="count">0</span>名）</h2>
-    <p class="note" style="margin-top:0">自分のカードの「紹介を書く・編集する」から、下のフォームに進めます。</p>
-    <div class="legend" id="legend"></div>
-    <div id="list"></div>
-  </div>
+  <p class="intro">担当楽器・苗字・新規／継続の一覧です。参加されるみなさんは、このすぐ下のフォームからご自身の紹介（年代・所属・自己紹介・ひとことタグ）を追加できます。入力は任意です。</p>
 
   <div class="card" id="formCard">
     <h2>自分の紹介を入力する</h2>
     <div class="row">
       <label class="f" for="who">お名前</label>
       <select id="who"><option value="">選択してください</option></select>
-      <p class="note" style="margin:4px 0 0">上の一覧の自分のカードから選んでも、ここで直接選んでも構いません。</p>
+      <p class="note" style="margin:4px 0 0">ここで選ぶか、下の一覧の自分のカードのボタンから選んでください。</p>
     </div>
     <div class="row">
       <label class="f" for="age">年代</label>
@@ -119,6 +112,13 @@
       <button class="sub" id="clearMine">自分の紹介を削除する</button>
     </div>
     <p class="msg" id="msg"></p>
+  </div>
+
+  <div class="card">
+    <h2>メンバー一覧（<span id="count">0</span>名）</h2>
+    <p class="note" style="margin-top:0">自分のカードの「紹介を書く・編集する」を押すと、上のフォームに戻って入力できます。</p>
+    <div class="legend" id="legend"></div>
+    <div id="list"></div>
   </div>
 </div>
 
