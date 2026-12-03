@@ -245,8 +245,16 @@ function surnameLabeler(){
 
 function buildWho(){
   const sel = $("who"), cur = sel.value;
+  const label = surnameLabeler(), groups = [];
+  roster.forEach(r => {
+    const part = partName(r.part);
+    let g = groups.find(x => x.part === part);
+    if(!g) groups.push(g = { part, names: [] });
+    g.names.push(r.name);
+  });
   sel.innerHTML = '<option value="">選択してください</option>' +
-    roster.map(r=>`<option value="${esc(r.name)}">${esc(r.name)}（${esc(partName(r.part))}）</option>`).join("");
+    groups.map(g => `<optgroup label="${esc(g.part)}">` +
+      g.names.map(n => `<option value="${esc(n)}">${esc(label(n))}</option>`).join("") + `</optgroup>`).join("");
   sel.value = cur; if(sel.value !== cur) sel.value = "";
 }
 function loadMine(){
