@@ -81,7 +81,7 @@
 <div class="wrap">
   <nav class="nav"><a href="./">参加登録・集計</a><a href="profile.html" class="cur">メンバー紹介</a></nav>
   <h1>メンバー紹介</h1>
-  <p class="intro">担当楽器・苗字・新規／継続の一覧です。参加されるみなさんは、このすぐ下のフォームからご自身の紹介（年代・所属・自己紹介・ひとことタグ）を追加できます。入力は任意です。</p>
+  <p class="intro">担当楽器・苗字・新規／継続の一覧です。参加されるみなさんは、このすぐ下のフォームからご自身の紹介（年代・MBTI・所属・自己紹介・ひとことタグ）を追加できます。入力は任意です。</p>
 
   <div class="card" id="formCard">
     <h2>自分の紹介を入力する</h2>
@@ -93,6 +93,11 @@
     <div class="row">
       <label class="f" for="age">年代</label>
       <select id="age"><option value="">選択してください（無回答も可）</option></select>
+    </div>
+    <div class="row">
+      <label class="f" for="mbti">MBTI</label>
+      <select id="mbti"><option value="">選択してください（無回答も可）</option></select>
+      <p class="note" style="margin:4px 0 0">性格タイプ診断（16タイプ）の結果です。わからなければ空欄のままで大丈夫です。</p>
     </div>
     <div class="row">
       <label class="f" for="affil">所属</label>
@@ -130,6 +135,17 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const API_URL = "https://script.google.com/macros/s/AKfycbyX8X-r6zzZz9zajRTqVbgt-G6ll5e5VBJa42nWpxDQAcP9_TFs4ua2BReqlkfb8aWE/exec";
 const AGE_OPTIONS = ["10代","20代","30代","40代","50代","60代","70代以上","回答しない"];
 $("age").insertAdjacentHTML("beforeend", AGE_OPTIONS.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join(""));
+// MBTI（16タイプ）。表示名は一般によく使われる呼び名
+const MBTI_GROUPS = [
+  { g:"分析家", t:[["INTJ","建築家"],["INTP","論理学者"],["ENTJ","指揮官"],["ENTP","討論者"]] },
+  { g:"外交官", t:[["INFJ","提唱者"],["INFP","仲介者"],["ENFJ","主人公"],["ENFP","運動家"]] },
+  { g:"番人",   t:[["ISTJ","管理者"],["ISFJ","擁護者"],["ESTJ","幹部"],["ESFJ","領事"]] },
+  { g:"探検家", t:[["ISTP","巨匠"],["ISFP","冒険家"],["ESTP","起業家"],["ESFP","エンターテイナー"]] }
+];
+const MBTI_NAME = {}; MBTI_GROUPS.forEach(x => x.t.forEach(([c,n]) => MBTI_NAME[c] = n));
+const mbtiLabel = c => MBTI_NAME[c] ? `${c}（${MBTI_NAME[c]}）` : c;
+$("mbti").insertAdjacentHTML("beforeend", MBTI_GROUPS.map(x =>
+  `<optgroup label="${esc(x.g)}">` + x.t.map(([c]) => `<option value="${c}">${esc(mbtiLabel(c))}</option>`).join("") + `</optgroup>`).join(""));
 // ひとことタグ（Code.gs の ASK_OPTIONS と同じ内容にそろえてください）。cls はカードの色分け用
 const TAG_GROUPS = [
   { title:"演奏について", items:[
@@ -260,6 +276,7 @@ function buildWho(){
 function loadMine(){
   const p = profiles[$("who").value] || {};
   $("age").value = p.age || ""; if($("age").value !== (p.age||"")) $("age").value = "";
+  $("mbti").value = p.mbti || ""; if($("mbti").value !== (p.mbti||"")) $("mbti").value = "";
   $("affil").value = p.affil || "";
   $("intro").value = p.intro || "";
   const mine = splitTags(p.ask);
@@ -286,7 +303,7 @@ $("save").onclick = async () => {
   if(!name){ setMsg("お名前を選んでください。"); return; }
   busy = true; $("save").disabled = true; setMsg("保存しています…", true);
   try {
-    const j = await callApi({ action:"saveProfile", name, age:$("age").value, intro:$("intro").value, affil:$("affil").value, ask:checkedTags() });
+    const j = await callApi({ action:"saveProfile", name, age:$("age").value, mbti:$("mbti").value, intro:$("intro").value, affil:$("affil").value, ask:checkedTags() });
     applyState(j); render(); $("who").value = name; loadMine();
     setMsg("紹介を保存しました。みなさんの画面にも反映されます。", true);
   } catch(e){ setMsg("保存できませんでした：" + e.message); }
@@ -333,9 +350,10 @@ function render(){
     `<p class="grp-title">${esc(partName(part))}</p><div class="grid">` +
     byPart[part].map(r => {
       const p = profiles[r.name] || {};
-      const hasExtra = p.age || p.intro || p.affil;
+      const hasExtra = p.age || p.intro || p.affil || p.mbti;
       const rows = [];
       if(p.age) rows.push(`<p><b>年代：</b>${esc(p.age)}</p>`);
+      if(p.mbti) rows.push(`<p><b>MBTI：</b>${esc(mbtiLabel(p.mbti))}</p>`);
       if(p.affil) rows.push(`<p><b>所属：</b>${esc(p.affil)}</p>`);
       if(p.intro) rows.push(`<p><b>ひとこと：</b>${esc(p.intro).replace(/\n/g,"<br>")}</p>`);
       return `<div class="mcard"><div class="inst">${esc(partName(r.part))}${r.status ? `<span class="st ${r.status === "新規" ? "st-new" : "st-cont"}">${esc(r.status)}</span>` : ""}</div><div class="nm">${esc(label(r.name))}</div>` +

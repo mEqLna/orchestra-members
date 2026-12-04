@@ -26,6 +26,7 @@ const ROSTER_ID = '153bWXCcQKBGz2McWlyrzaEnTiioeC3LmOeP1079A0MM';
 const ROSTER_SHEET = '名簿';
 const ROSTER_FIRST_ROW = 7;
 
+const MBTI_OPTIONS = ['INTJ', 'INTP', 'ENTJ', 'ENTP', 'INFJ', 'INFP', 'ENFJ', 'ENFP', 'ISTJ', 'ISFJ', 'ESTJ', 'ESFJ', 'ISTP', 'ISFP', 'ESTP', 'ESFP'];
 const AGE_OPTIONS = ['10代', '20代', '30代', '40代', '50代', '60代', '70代以上', '回答しない'];
 // ひとことタグ（複数選択。「、」区切りで保存）
 const ASK_OPTIONS = ['初心者です！', '合奏経験浅め', 'ブランクあり・久しぶりです', '譜読みに時間がかかります', '経験長め', '持ち替えもします', '演奏について相談したい', '気軽に相談してください', '楽器・道具の話が好き', '自主練一緒にやりませんか', '気軽に話しかけて', '人見知りです（でも話したい）', '休憩時間なら話せます', '練習に集中したい', '練習のあとごはん行きたい', '練習のあとスタバ行きたい', '同じ楽器の人と話したい', '他の楽器の人とも話したい', '送迎・相乗りできます', '相乗りを探しています'];
@@ -318,7 +319,7 @@ function doPost(e) {
     else if (req.action === 'setGroup') setGroup_(String(req.inst || ''), String(req.grp || ''));
     else if (req.action === 'setOrder') setOrder_(String(req.kind || ''), req.list);
     else if (req.action === 'setAlias') setAlias_(String(req.kind || ''), String(req.key || ''), String(req.name || ''));
-    else if (req.action === 'saveProfile') setProfile_(String(req.name || ''), String(req.age || ''), String(req.intro || ''), String(req.affil || ''), String(req.ask || ''));
+    else if (req.action === 'saveProfile') setProfile_(String(req.name || ''), String(req.age || ''), String(req.intro || ''), String(req.affil || ''), String(req.ask || ''), String(req.mbti || ''));
     else if (req.action === 'deleteProfile') delProfile_(String(req.name || ''));
     else throw new Error('不明な操作です');
     return json_(state_());
@@ -547,17 +548,18 @@ function songInstOf_(r, inst) {
 }
 
 // ===== メンバー紹介ページ（profile.html）向けの追加プロフィール =====
-// 「公開プロフィール」シート：A名前 B年代 C自己紹介 D所属 Eひとことタグ（、区切り） F更新日時
+// 「公開プロフィール」シート：A名前 B年代 C自己紹介 D所属 Eひとことタグ（、区切り） F更新日時 GMBTI
 // 本人が入力する任意項目。登録データ（名前・楽器）そのものはここでは変更しない。
 function ensureProfiles_(ss) {
   let p = ss.getSheetByName(PROFILES);
   if (!p) p = ss.insertSheet(PROFILES);
-  p.getRange(1, 1, 1, 6).setValues([['名前', '年代', '自己紹介', '所属', 'ひとことタグ', '更新日時']])
+  p.getRange(1, 1, 1, 7).setValues([['名前', '年代', '自己紹介', '所属', 'ひとことタグ', '更新日時', 'MBTI']])
     .setFontWeight('bold').setBackground('#f0ede4');
   p.getRange('A:E').setNumberFormat('@');
   p.getRange(2, 6, p.getMaxRows() - 1, 1).setNumberFormat('yyyy/mm/dd hh:mm');
+  p.getRange('G:G').setNumberFormat('@');
   p.setFrozenRows(1);
-  [160, 80, 320, 160, 180].forEach((w, i) => p.setColumnWidth(i + 1, w));
+  [160, 80, 320, 160, 180, 130, 70].forEach((w, i) => p.setColumnWidth(i + 1, w));
 }
 
 function profileSheet_() {
@@ -584,10 +586,10 @@ function readProfiles_() {
   const n = p.getLastRow() - 1;
   const map = {};
   if (n < 1) return map;
-  p.getRange(2, 1, n, 5).getValues().forEach(r => {
+  p.getRange(2, 1, n, 7).getValues().forEach(r => {
     const name = String(r[0]).trim();
     if (!name) return;
-    map[name] = { age: String(r[1] || ''), intro: String(r[2] || ''), affil: String(r[3] || ''), ask: String(r[4] || '') };
+    map[name] = { age: String(r[1] || ''), intro: String(r[2] || ''), affil: String(r[3] || ''), ask: String(r[4] || ''), mbti: String(r[6] || '') };
   });
   return map;
 }
@@ -602,7 +604,7 @@ function cleanMulti_(v, max) {
 }
 
 // 「演奏メンバー参加登録」に名前がある人だけ、追加プロフィールを保存できる
-function setProfile_(name, age, intro, affil, ask) {
+function setProfile_(name, age, intro, affil, ask, mbti) {
   name = clean_(name, 50);
   if (!name) throw new Error('名前が正しくありません');
   // 全角スペースなどの違いで別人扱いにならないよう、空白を除いて照合し、名簿どおりの表記で保存する
@@ -611,6 +613,8 @@ function setProfile_(name, age, intro, affil, ask) {
   name = hit.name;
   age = clean_(age, 10);
   if (age && AGE_OPTIONS.indexOf(age) < 0) throw new Error('年代の指定が正しくありません');
+  mbti = clean_(mbti, 10).toUpperCase();
+  if (mbti && MBTI_OPTIONS.indexOf(mbti) < 0) throw new Error('MBTIの指定が正しくありません');
   const picked = clean_(ask, 600).split('、').map(v => v.trim()).filter(v => v);
   if (picked.some(v => ASK_OPTIONS.indexOf(v) < 0)) throw new Error('選択肢が正しくありません');
   if (picked.length > 8) throw new Error('ひとことタグは8つまでです');
@@ -620,7 +624,7 @@ function setProfile_(name, age, intro, affil, ask) {
   const p = profileSheet_();
   let row = findProfileRow_(p, name);
   if (row < 0) row = Math.max(p.getLastRow(), 1) + 1;
-  p.getRange(row, 1, 1, 6).setValues([[name, age, intro, affil, ask, new Date()]]);
+  p.getRange(row, 1, 1, 7).setValues([[name, age, intro, affil, ask, new Date(), mbti]]);
 }
 
 function delProfile_(name) {
