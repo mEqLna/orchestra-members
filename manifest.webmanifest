@@ -1,0 +1,15 @@
+{
+  "name": "アルス・スーパーブラス",
+  "short_name": "スーパーブラス",
+  "description": "アルス・スーパーブラス 第2回定期演奏会 団員向けページ",
+  "lang": "ja",
+  "start_url": "/orchestra-members/home.html?source=homescreen",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f4ef",
+  "theme_color": "#2b5d8a",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
