@@ -415,12 +415,8 @@ function boardHash_(key) {
 }
 
 function postBoard_(x) {
-  let name = clean_(x.name, 50);
-  if (name !== BOARD_OFFICE) {
-    const hit = readRoster_().find(r => normName_(r.name) === normName_(name));
-    if (!hit) throw new Error('メンバー名簿に見つからないお名前です。');
-    name = hit.name;
-  }
+  const name = clean_(x.name, 30);
+  if (!name) throw new Error('お名前を入力してください');
   const cat = BOARD_CATS.indexOf(String(x.cat || '')) >= 0 ? String(x.cat) : 'その他';
   const title = clean_(x.title, 60);
   const body = cleanMulti_(x.body, 1000);

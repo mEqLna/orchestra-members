@@ -69,7 +69,7 @@
       <div class="cols">
         <div class="row">
           <label class="f" for="who">お名前</label>
-          <select id="who"><option value="">選択してください</option></select>
+          <input type="text" id="who" maxlength="30" placeholder="例：高野谷（フルート）" autocomplete="off">
         </div>
         <div class="row">
           <label class="f" for="cat">区分</label>
@@ -111,31 +111,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const CATS = ["お知らせ","呼びかけ・募集","質問","その他"];
 const OFFICE = "事務局";
 
-const PART_ALIAS = { "ピッコロ・フルート":"フルート", "トランペット・コルネット":"トランペット" };
-const partName = p => PART_ALIAS[String(p).replace(/[•･]/g, "・")] || p;
-const normName = n => String(n).replace(/[\s　]+/g, "");
-// 苗字だけ表示する（同じ苗字の人がいるときだけ名の頭文字を添える）。メンバー紹介ページと同じ規則
-const SURNAME_FIX = { "高野谷郁美":"高野谷", "長谷川奈保":"長谷川", "岡司":"岡", "倭美貴":"倭", "堀健太郎":"堀" };
-function nameParts(name){
-  const s = String(name).trim();
-  if(SURNAME_FIX[s]) return { sei: SURNAME_FIX[s], mei: s.slice(SURNAME_FIX[s].length) };
-  const parts = s.split(/[\s　]+/).filter(Boolean);
-  if(parts.length >= 2) return { sei: parts[0], mei: parts.slice(1).join("") };
-  if(s.length >= 3) return { sei: s.slice(0, 2), mei: s.slice(2) };
-  return { sei: s, mei: "" };
-}
-let roster = [], posts = [], filt = "";
-function labeler(){
-  const bySei = {};
-  roster.forEach(r => { const p = nameParts(r.name); (bySei[p.sei] = bySei[p.sei] || []).push(p.mei); });
-  return name => {
-    const { sei, mei } = nameParts(name);
-    const others = bySei[sei] || [];
-    if(others.length < 2 || !mei) return sei;
-    const sameInitial = others.filter(m => m.charAt(0) === mei.charAt(0)).length > 1;
-    return `${sei}（${sameInitial ? mei.slice(0, 2) : mei.charAt(0)}）`;
-  };
-}
+let posts = [], filt = "";
 
 async function callApi(body){
   const opt = body ? { method:"POST", body:JSON.stringify(body) } : {};
@@ -145,33 +121,16 @@ async function callApi(body){
   return j;
 }
 function applyState(j){
-  roster = Array.isArray(j.roster) ? j.roster : [];
   posts = Array.isArray(j.board) ? j.board : [];
 }
 
-function buildWho(){
-  const sel = $("who"), cur = sel.value, label = labeler(), groups = [];
-  roster.forEach(r => {
-    const part = partName(r.part);
-    let g = groups.find(x => x.part === part);
-    if(!g) groups.push(g = { part, names: [] });
-    g.names.push(r.name);
-  });
-  sel.innerHTML = '<option value="">選択してください</option>' +
-    groups.map(g => `<optgroup label="${esc(g.part)}">` + g.names.map(n => `<option value="${esc(n)}">${esc(label(n))}</option>`).join("") + `</optgroup>`).join("") +
-    `<optgroup label="事務局"><option value="${OFFICE}">${OFFICE}</option></optgroup>`;
-  sel.value = cur; if(sel.value !== cur) sel.value = "";
-}
 $("cat").innerHTML = CATS.map(c => `<option>${esc(c)}</option>`).join("");
 
 // 本文のURLをリンクにする（エスケープ後に変換）
 const linkify = s => esc(s).replace(/https?:\/\/[^\s<>"']+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
 
 function whoLabel(name){
-  if(name === OFFICE) return `<span class="who office">${OFFICE}</span>`;
-  const r = roster.find(x => normName(x.name) === normName(name));
-  const lab = labeler()(r ? r.name : name);
-  return `<span class="who">${esc(lab)}</span>${r ? `（${esc(partName(r.part))}）` : ""}`;
+  return `<span class="who${name === OFFICE ? " office" : ""}">${esc(name)}</span>`;
 }
 
 function render(){
@@ -199,8 +158,8 @@ function setMsg(t, ok){ const m = $("msg"); m.textContent = t; m.className = "ms
 let busy = false;
 $("post").onclick = async () => {
   if(busy) return;
-  const item = { name:$("who").value, cat:$("cat").value, title:$("title").value.trim(), body:$("body").value.trim(), key:$("key").value };
-  if(!item.name){ setMsg("お名前を選んでください。"); return; }
+  const item = { name:$("who").value.trim(), cat:$("cat").value, title:$("title").value.trim(), body:$("body").value.trim(), key:$("key").value };
+  if(!item.name){ setMsg("お名前を入力してください。"); return; }
   if(!item.title){ setMsg("タイトルを入力してください。"); return; }
   if(!item.body){ setMsg("本文を入力してください。"); return; }
   busy = true; setMsg("書き込んでいます…", true);
@@ -234,8 +193,8 @@ function alertInline(box, text){
 }
 
 callApi().then(j => {
-  applyState(j); buildWho(); render();
-  try { const w = localStorage.getItem("board_who"); if(w){ $("who").value = w; if($("who").value !== w) $("who").value = ""; } } catch(e){}
+  applyState(j); render();
+  try { const w = localStorage.getItem("board_who"); if(w && !$("who").value) $("who").value = w; } catch(e){}
 }).catch(e => { $("list").innerHTML = `<p class="empty">読み込めませんでした：${esc(e.message)}</p>`; });
 </script>
 </body>
