@@ -136,7 +136,7 @@ const isToday = d => d.getTime() === today.getTime();
 
   const items = [];
   const r = REHEARSALS.find(x => toD(x[0]) >= today);
-  if(r){ const d = toD(r[0]); items.push(`<a href="guide.html#s4"><span class="ic c1">🎼</span><span><span class="lb">合奏練習</span><br><span class="dt">${fmt(d)}${isToday(d) ? '<span class="today">今日</span>' : ""}</span>　${esc(r[1])}<br><span class="sb">${esc(r[2])}・ときの風ホール</span></span></a>`); }
+  if(r){ const d = toD(r[0]); items.push(`<a href="guide.html#s4"><span class="ic c1">🎼</span><span><span class="lb">合奏練習</span><br><span class="dt">${fmt(d)}${isToday(d) ? '<span class="today">今日</span>' : ""}</span><br>${esc(r[1])}<br><span class="sb">${esc(r[2])}・ときの風ホール</span></span></a>`); }
   const s = SELF.find(x => toD(x[0]) >= today);
   if(s){ const d = toD(s[0]); items.push(`<a href="practice.html"><span class="ic c3">🎺</span><span><span class="lb">自主練習日</span><br><span class="dt">${fmt(d)}${isToday(d) ? '<span class="today">今日</span>' : ""}</span>　18:00〜21:00<br><span class="sb">${esc(ROOMS[s[1]])}</span></span></a>`); }
   else items.push(`<a href="practice.html"><span class="ic c3">🎺</span><span><span class="lb">自主練習日</span><br><span class="sb">1月以降の日程はオープンチャットでお知らせします</span></span></a>`);
