@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>楽器手配</title>
+<style>
+  :root { --bg:#f6f4ef; --card:#fff; --ink:#222; --sub:#666; --accent:#2b5d8a; --line:#e2ded4; --warn:#c0392b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
+  .wrap { max-width:1200px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.4rem; margin:8px 0 6px; }
+  h2 { font-size:1.1rem; margin:0 0 12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; }
+  label.f { display:block; font-weight:600; margin-bottom:4px; }
+  input[type=text], select, textarea { width:100%; padding:9px; font-size:1rem; border:1px solid #bbb; border-radius:6px; background:#fff; font-family:inherit; }
+  textarea { resize:vertical; min-height:64px; }
+  .row { margin-bottom:12px; }
+  .cols { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:0 14px; }
+  button { font-size:1rem; padding:9px 18px; border:0; border-radius:6px; background:var(--accent); color:#fff; cursor:pointer; }
+  button.sub { background:#eee; color:#333; border:1px solid #ccc; }
+  button.danger { background:#fff; color:var(--warn); border:1px solid var(--warn); }
+  button.small { font-size:.78rem; padding:4px 10px; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .msg { color:var(--warn); min-height:1.4em; margin:6px 0 0; font-size:.9rem; }
+  .ok { color:#287a3e; }
+  .note { color:var(--sub); font-size:.85rem; }
+  .intro { color:var(--sub); font-size:.92rem; margin:0 0 16px; }
+  .nav { display:flex; gap:6px; margin:4px 0 14px; flex-wrap:wrap; }
+  .nav a { padding:6px 14px; border:1px solid var(--line); border-radius:999px; background:var(--card); color:var(--accent); text-decoration:none; font-size:.88rem; }
+  .nav a.cur { background:var(--accent); color:#fff; border-color:var(--accent); }
+
+  .songs { display:flex; flex-wrap:wrap; gap:4px 12px; }
+  .songs label { display:flex; align-items:center; gap:5px; font-size:.9rem; cursor:pointer; }
+  .songs input { width:17px; height:17px; }
+  .songlist { font-size:.8rem; color:var(--sub); line-height:1.8; margin:0 0 12px; }
+
+  .summary { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 12px; }
+  .chip { border:1px solid var(--line); border-radius:999px; padding:2px 10px; font-size:.82rem; background:#fff; cursor:pointer; }
+  .chip.on { outline:2px solid var(--accent); }
+  .filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:8px; margin-bottom:12px; }
+  .filters select, .filters input { padding:7px; font-size:.9rem; }
+
+  .tbl-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:8px; }
+  table { border-collapse:collapse; width:100%; min-width:980px; font-size:.86rem; background:#fff; }
+  th, td { border-bottom:1px solid var(--line); padding:6px 8px; vertical-align:top; text-align:left; }
+  thead th { position:sticky; top:0; background:#f0ede4; font-size:.8rem; white-space:nowrap; z-index:1; }
+  th.m, td.m { text-align:center; width:34px; padding:6px 2px; }
+  td.inst { font-weight:700; white-space:nowrap; position:sticky; left:0; background:#fff; z-index:0; }
+  thead th.inst { position:sticky; left:0; z-index:2; }
+  tr.cat td { background:#faf8f3; color:var(--sub); font-weight:700; font-size:.8rem; letter-spacing:.03em; }
+  tr.cat td.inst { background:#faf8f3; }
+  .dot { display:inline-block; min-width:22px; height:22px; line-height:22px; border-radius:5px; background:var(--accent); color:#fff; font-size:.72rem; font-weight:700; }
+  .dot.zero { background:#fff; color:var(--warn); border:1.5px solid var(--warn); line-height:19px; }
+  .dot.plain { background:#8aa7c2; }
+  .dash { color:#ccc; }
+  .st { display:inline-block; font-size:.74rem; font-weight:700; padding:1px 8px; border-radius:999px; white-space:nowrap; border:1px solid; }
+  .s-未確認 { color:#8a6d00; background:#fdf8e3; border-color:#ead38a; }
+  .s-奏者持参 { color:#3f6b78; background:#ecf5f7; border-color:#a9cbd4; }
+  .s-調整中 { color:#b5591a; background:#fdf1e7; border-color:#f0c29e; }
+  .s-予定 { color:#2b5d8a; background:#eaf2f9; border-color:#9bb9d3; }
+  .s-借用中 { color:#287a3e; background:#eaf6ed; border-color:#9fcfab; }
+  .s-確定 { color:#fff; background:#287a3e; border-color:#287a3e; }
+  .s-不要の可能性 { color:#777; background:#f3f3f3; border-color:#ccc; }
+  .s-不要 { color:#999; background:#fff; border-color:#ddd; text-decoration:line-through; }
+  tr.dim td { color:#aaa; }
+  td.note2 { min-width:220px; white-space:pre-wrap; }
+  td.upd { white-space:nowrap; color:var(--sub); font-size:.75rem; }
+  #formCard.highlight { outline:2px solid var(--accent); outline-offset:2px; }
+  .confirm { display:none; gap:8px; align-items:center; font-size:.9rem; }
+  .confirm.show { display:flex; }
+
+  @media (max-width:680px){
+    .wrap { padding:12px; }
+    .card { padding:14px; }
+    h1 { font-size:1.2rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav"><a href="./">参加登録・集計</a><a href="profile.html">メンバー紹介</a><a href="instruments.html" class="cur">楽器手配</a></nav>
+  <h1>楽器手配</h1>
+  <p class="intro">楽譜（パート譜・スコア）から、曲ごとに必要な楽器を一覧にしました。手配先・担当・状況を記入して、そろっていない楽器を確認するためのページです。曲の欄の数字は、参加登録でその曲にその楽器で登録している人数です（<span class="dot zero">0</span> は必要なのに登録者がいない曲）。</p>
+
+  <div class="card" id="formCard">
+    <h2 id="formTitle">手配状況を記入する</h2>
+    <div class="row">
+      <label class="f" for="pick">楽器</label>
+      <select id="pick"></select>
+      <p class="note" style="margin:4px 0 0">一覧の「編集」ボタンからも選べます。一覧にない楽器は「＋ 楽器を追加する」を選んでください。</p>
+    </div>
+    <div class="cols">
+      <div class="row"><label class="f" for="name">楽器名</label><input type="text" id="name" maxlength="60" autocomplete="off"></div>
+      <div class="row"><label class="f" for="cat">区分</label><select id="cat"></select></div>
+      <div class="row"><label class="f" for="status">状況</label><select id="status"></select></div>
+    </div>
+    <div class="row">
+      <label class="f">使う曲</label>
+      <div class="songs" id="songBox"></div>
+    </div>
+    <div class="cols">
+      <div class="row"><label class="f" for="source">手配先</label><input type="text" id="source" maxlength="100" placeholder="例：南郊中学校、アルスプラザ所有、個人（〇〇さん）" autocomplete="off"></div>
+      <div class="row"><label class="f" for="person">担当・仲介</label><input type="text" id="person" maxlength="100" placeholder="例：事務局、〇〇さん" autocomplete="off"></div>
+    </div>
+    <div class="row"><label class="f" for="note">備考</label><textarea id="note" maxlength="300" placeholder="借用期間、搬入日、連絡したことなど"></textarea></div>
+    <div class="actions">
+      <button id="save">保存する</button>
+      <button class="danger" id="del">この楽器を一覧から消す</button>
+      <span class="confirm" id="confirmBox">本当に消しますか？ <button class="danger small" id="delYes">消す</button><button class="sub small" id="delNo">やめる</button></span>
+    </div>
+    <p class="msg" id="msg"></p>
+  </div>
+
+  <div class="card">
+    <h2>曲ごとの必要楽器と手配状況</h2>
+    <div class="songlist" id="songList"></div>
+    <div class="summary" id="summary"></div>
+    <div class="filters">
+      <select id="fCat"><option value="">区分：すべて</option></select>
+      <select id="fSong"><option value="">曲：すべて</option></select>
+      <select id="fStatus"><option value="">状況：すべて</option></select>
+      <input type="text" id="fText" placeholder="楽器名・手配先で絞り込み">
+    </div>
+    <div class="tbl-wrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+    <p class="note" id="loadMsg">読み込み中…</p>
+  </div>
+</div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbyX8X-r6zzZz9zajRTqVbgt-G6ll5e5VBJa42nWpxDQAcP9_TFs4ua2BReqlkfb8aWE/exec";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const SONGS = [
+  ["M1","セカンド・センチュリー"],["M2","アルメニアン・ダンス パートI"],["M3","バラード"],
+  ["M4","エル・カミーノ・レアル"],["M5","ボギー大佐"],["M6","双頭の鷲の旗の下に"],
+  ["M7","吹奏楽のための木挽歌"],["M8","ジャパニーズ・グラフィティII 坂本九"],["M9","ジブリ名曲集"]
+];
+const CATS = ["木管楽器","金管楽器","弦・鍵盤・その他","打楽器"];
+const STATUS = ["未確認","奏者持参","調整中","予定","借用中","確定","不要の可能性","不要"];
+const DONE = ["奏者持参","借用中","確定","不要","不要の可能性"];
+const NEW = "__new__";
+
+let items = [], members = [];
+const filt = { cat:"", song:"", status:"", text:"" };
+
+async function callApi(body){
+  const opt = body ? { method:"POST", body:JSON.stringify(body) } : {};
+  const res = await fetch(API_URL, opt);
+  const j = await res.json();
+  if(!j.ok) throw new Error(j.error || "通信に失敗しました");
+  return j;
+}
+function applyState(j){
+  items = Array.isArray(j.arrange) ? j.arrange : [];
+  members = Array.isArray(j.members) ? j.members : [];
+}
+
+// 参加登録で、その曲にその楽器で乗る人数
+function regCount(reg, song){
+  if(!reg) return null;
+  return members.filter(m => (m.songs || []).includes(song) && ((m.songInst || {})[song] || m.inst) === reg).length;
+}
+
+function setupForm(){
+  $("cat").innerHTML = CATS.map(c => `<option>${esc(c)}</option>`).join("");
+  $("status").innerHTML = STATUS.map(c => `<option>${esc(c)}</option>`).join("");
+  $("songBox").innerHTML = SONGS.map(([id,t]) => `<label title="${esc(t)}"><input type="checkbox" class="sg" value="${id}">${id}</label>`).join("");
+  $("songList").innerHTML = SONGS.map(([id,t]) => `${id}＝${esc(t)}`).join("　");
+  $("fCat").insertAdjacentHTML("beforeend", CATS.map(c => `<option>${esc(c)}</option>`).join(""));
+  $("fSong").insertAdjacentHTML("beforeend", SONGS.map(([id,t]) => `<option value="${id}">${id} ${esc(t)}</option>`).join(""));
+  $("fStatus").insertAdjacentHTML("beforeend", STATUS.map(c => `<option>${esc(c)}</option>`).join(""));
+}
+function buildPick(){
+  const sel = $("pick"), cur = sel.value;
+  sel.innerHTML = '<option value="">選択してください</option>' +
+    CATS.map(c => {
+      const list = items.filter(x => x.cat === c);
+      return list.length ? `<optgroup label="${esc(c)}">` + list.map(x => `<option value="${x.id}">${esc(x.name)}（${esc(x.status || "未確認")}）</option>`).join("") + `</optgroup>` : "";
+    }).join("") +
+    `<option value="${NEW}">＋ 楽器を追加する</option>`;
+  sel.value = cur; if(sel.value !== cur) sel.value = "";
+}
+function fillForm(){
+  const v = $("pick").value;
+  const x = v && v !== NEW ? items.find(i => String(i.id) === v) : null;
+  $("name").value = x ? x.name : "";
+  $("cat").value = x ? (CATS.includes(x.cat) ? x.cat : "打楽器") : "打楽器";
+  $("status").value = x && STATUS.includes(x.status) ? x.status : "未確認";
+  $("source").value = x ? x.source : "";
+  $("person").value = x ? x.person : "";
+  $("note").value = x ? x.note : "";
+  document.querySelectorAll(".sg").forEach(c => { c.checked = x ? x.songs.includes(c.value) : false; });
+  $("del").style.display = x ? "" : "none";
+  $("confirmBox").classList.remove("show");
+  $("formTitle").textContent = v === NEW ? "楽器を追加する" : "手配状況を記入する";
+  setMsg("");
+}
+$("pick").addEventListener("change", fillForm);
+
+function setMsg(t, ok){ const m = $("msg"); m.textContent = t; m.className = "msg" + (ok ? " ok" : ""); }
+let busy = false;
+$("save").onclick = async () => {
+  if(busy) return;
+  const v = $("pick").value;
+  if(!v){ setMsg("楽器を選んでください。"); return; }
+  const name = $("name").value.trim();
+  if(!name){ setMsg("楽器名を入力してください。"); return; }
+  const item = { id: v === NEW ? 0 : Number(v), name, cat:$("cat").value, status:$("status").value,
+    songs:[...document.querySelectorAll(".sg:checked")].map(c => c.value),
+    source:$("source").value, person:$("person").value, note:$("note").value };
+  busy = true; setMsg("保存しています…", true);
+  try {
+    const j = await callApi({ action:"saveArrange", item });
+    applyState(j);
+    if(v === NEW){ const hit = items.filter(x => x.name === name).pop(); buildPick(); if(hit) $("pick").value = String(hit.id); }
+    else buildPick();
+    render(); fillForm();
+    setMsg("保存しました。", true);
+  } catch(e){ setMsg("保存できませんでした：" + e.message); }
+  busy = false;
+};
+$("del").onclick = () => $("confirmBox").classList.add("show");
+$("delNo").onclick = () => $("confirmBox").classList.remove("show");
+$("delYes").onclick = async () => {
+  const v = $("pick").value; if(!v || v === NEW || busy) return;
+  busy = true; setMsg("消しています…", true);
+  try {
+    const j = await callApi({ action:"deleteArrange", id:Number(v) });
+    applyState(j); $("pick").value = ""; buildPick(); render(); fillForm();
+    setMsg("一覧から消しました。", true);
+  } catch(e){ setMsg("消せませんでした：" + e.message); }
+  busy = false;
+};
+
+function render(){
+  // 状況ごとの件数（クリックで絞り込み）
+  const cnt = {}; items.forEach(x => { const s = x.status || "未確認"; cnt[s] = (cnt[s] || 0) + 1; });
+  $("summary").innerHTML = STATUS.filter(s => cnt[s]).map(s =>
+    `<span class="chip ${filt.status === s ? "on" : ""}" data-s="${esc(s)}"><span class="st s-${esc(s)}">${esc(s)}</span> ${cnt[s]}</span>`).join("") +
+    `<span class="note" style="align-self:center">全${items.length}件</span>`;
+
+  $("thead").innerHTML = `<tr><th class="inst">楽器</th>${SONGS.map(([id,t]) => `<th class="m" title="${esc(t)}">${id}</th>`).join("")}<th>状況</th><th>手配先</th><th>担当・仲介</th><th>備考</th><th>更新</th><th></th></tr>`;
+  const t = filt.text.trim();
+  const list = items.filter(x =>
+    (!filt.cat || x.cat === filt.cat) &&
+    (!filt.song || x.songs.includes(filt.song)) &&
+    (!filt.status || (x.status || "未確認") === filt.status) &&
+    (!t || [x.name, x.source, x.person, x.note].join(" ").includes(t)));
+  let html = "";
+  CATS.concat(["その他"]).forEach(c => {
+    const rows = list.filter(x => (CATS.includes(x.cat) ? x.cat : "その他") === c);
+    if(!rows.length) return;
+    html += `<tr class="cat"><td class="inst">${esc(c)}</td><td colspan="${SONGS.length + 6}"></td></tr>`;
+    rows.forEach(x => {
+      const st = x.status || "未確認";
+      const off = st === "不要";
+      const cells = SONGS.map(([id]) => {
+        if(!x.songs.includes(id)) return `<td class="m"><span class="dash">–</span></td>`;
+        const n = regCount(x.reg, id);
+        if(n === null) return `<td class="m"><span class="dot plain">●</span></td>`;
+        return `<td class="m"><span class="dot ${n === 0 && !off ? "zero" : ""}" title="参加登録 ${n}名">${n}</span></td>`;
+      }).join("");
+      html += `<tr class="${off ? "dim" : ""}"><td class="inst">${esc(x.name)}</td>${cells}` +
+        `<td><span class="st s-${esc(st)}">${esc(st)}</span></td><td>${esc(x.source)}</td><td>${esc(x.person)}</td>` +
+        `<td class="note2">${esc(x.note)}</td><td class="upd">${esc(x.updated || "")}</td>` +
+        `<td><button class="sub small edit" data-id="${x.id}">編集</button></td></tr>`;
+    });
+  });
+  $("tbody").innerHTML = html || `<tr><td colspan="${SONGS.length + 7}" class="note">該当する楽器はありません。</td></tr>`;
+}
+$("summary").addEventListener("click", e => {
+  const c = e.target.closest(".chip"); if(!c) return;
+  filt.status = filt.status === c.dataset.s ? "" : c.dataset.s;
+  $("fStatus").value = filt.status; render();
+});
+$("fCat").onchange = e => { filt.cat = e.target.value; render(); };
+$("fSong").onchange = e => { filt.song = e.target.value; render(); };
+$("fStatus").onchange = e => { filt.status = e.target.value; render(); };
+$("fText").oninput = e => { filt.text = e.target.value; render(); };
+$("tbody").addEventListener("click", e => {
+  const b = e.target.closest(".edit"); if(!b) return;
+  $("pick").value = b.dataset.id; fillForm();
+  const card = $("formCard");
+  card.scrollIntoView({ behavior:"smooth", block:"start" });
+  card.classList.add("highlight"); setTimeout(() => card.classList.remove("highlight"), 1500);
+});
+
+setupForm(); buildPick(); fillForm();
+callApi().then(j => {
+  applyState(j); buildPick(); render(); fillForm();
+  $("loadMsg").textContent = "曲の欄：数字＝参加登録の人数（その曲にその楽器で登録）／●＝必要（打楽器など、登録と結びつけていない楽器）／–＝使わない。";
+}).catch(e => { $("loadMsg").textContent = "読み込めませんでした：" + e.message; });
+</script>
+</body>
+</html>

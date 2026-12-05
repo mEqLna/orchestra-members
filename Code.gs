@@ -292,6 +292,82 @@ function buildSummary_(ss) {
   s.setColumnWidth(lastCol + 1, 220);
 }
 
+// ===== 楽器手配ページ（instruments.html）向け =====
+// 「楽器手配」シート：A ID B区分 C楽器 D使う曲（M1,M2…） E参加登録の楽器名 F状況 G手配先 H担当・仲介 I備考 J更新日時
+const ARRANGE = '楽器手配';
+const ARRANGE_CATS = ['木管楽器', '金管楽器', '弦・鍵盤・その他', '打楽器'];
+const ARRANGE_STATUS = ['未確認', '奏者持参', '調整中', '予定', '借用中', '確定', '不要の可能性', '不要'];
+
+function arrangeSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let a = ss.getSheetByName(ARRANGE);
+  if (!a) {
+    a = ss.insertSheet(ARRANGE);
+    a.getRange(1, 1, 1, 10).setValues([['ID', '区分', '楽器', '使う曲', '参加登録の楽器名', '状況', '手配先', '担当・仲介', '備考', '更新日時']])
+      .setFontWeight('bold').setBackground('#f0ede4');
+    a.setFrozenRows(1);
+  }
+  return a;
+}
+
+function readArrange_() {
+  const a = arrangeSheet_();
+  const n = a.getLastRow() - 1;
+  if (n < 1) return [];
+  return a.getRange(2, 1, n, 10).getValues()
+    .filter(r => String(r[0]).trim() !== '' && String(r[2]).trim() !== '')
+    .map(r => ({
+      id: Number(r[0]),
+      cat: String(r[1] || ''),
+      name: String(r[2] || ''),
+      songs: String(r[3] || '').split(/[,、\s]+/).filter(v => v),
+      reg: String(r[4] || ''),
+      status: String(r[5] || ''),
+      source: String(r[6] || ''),
+      person: String(r[7] || ''),
+      note: String(r[8] || ''),
+      updated: r[9] instanceof Date ? Utilities.formatDate(r[9], 'Asia/Tokyo', 'M/d HH:mm') : String(r[9] || '')
+    }));
+}
+
+function findArrangeRow_(a, id) {
+  const last = a.getLastRow();
+  if (last < 2 || !id) return -1;
+  const ids = a.getRange(2, 1, last - 1, 1).getValues();
+  for (let i = 0; i < ids.length; i++) if (Number(ids[i][0]) === id) return i + 2;
+  return -1;
+}
+
+// id があれば更新、なければ新しい行として追加する
+function setArrange_(x) {
+  const name = clean_(x.name, 60);
+  if (!name) throw new Error('楽器名を入力してください');
+  const cat = ARRANGE_CATS.indexOf(String(x.cat || '')) >= 0 ? String(x.cat) : '打楽器';
+  const status = ARRANGE_STATUS.indexOf(String(x.status || '')) >= 0 ? String(x.status) : '未確認';
+  const ids = SONGS.map(s => s.id);
+  const songs = (Array.isArray(x.songs) ? x.songs : []).map(String).filter(v => ids.indexOf(v) >= 0);
+  const a = arrangeSheet_();
+  let id = Number(x.id) || 0;
+  let row = findArrangeRow_(a, id);
+  let reg = '';
+  if (row < 0) {
+    const last = a.getLastRow();
+    const all = last >= 2 ? a.getRange(2, 1, last - 1, 1).getValues().map(r => Number(r[0]) || 0) : [];
+    id = Math.max(0, ...all) + 1;
+    row = Math.max(last, 1) + 1;
+  } else {
+    reg = String(a.getRange(row, 5).getValue() || '');
+  }
+  a.getRange(row, 1, 1, 10).setValues([[id, cat, name, ids.filter(v => songs.indexOf(v) >= 0).join(','), reg, status,
+    clean_(x.source, 100), clean_(x.person, 100), cleanMulti_(x.note, 300), new Date()]]);
+}
+
+function delArrange_(id) {
+  const a = arrangeSheet_();
+  const row = findArrangeRow_(a, Number(id) || 0);
+  if (row > 0) a.deleteRow(row);
+}
+
 // ===== ウェブアプリ（HTMLから呼ばれる） =====
 function state_() {
   return {
@@ -301,7 +377,8 @@ function state_() {
     order: readOrder_(),
     aliases: readAliases_(),
     roster: readRoster_(),
-    profiles: readProfiles_()
+    profiles: readProfiles_(),
+    arrange: readArrange_()
   };
 }
 
@@ -321,6 +398,8 @@ function doPost(e) {
     else if (req.action === 'setAlias') setAlias_(String(req.kind || ''), String(req.key || ''), String(req.name || ''));
     else if (req.action === 'saveProfile') setProfile_(String(req.name || ''), String(req.age || ''), String(req.intro || ''), String(req.affil || ''), String(req.ask || ''), String(req.mbti || ''));
     else if (req.action === 'deleteProfile') delProfile_(String(req.name || ''));
+    else if (req.action === 'saveArrange') setArrange_(req.item || {});
+    else if (req.action === 'deleteArrange') delArrange_(req.id);
     else throw new Error('不明な操作です');
     return json_(state_());
   } catch (err) {
