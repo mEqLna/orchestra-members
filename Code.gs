@@ -49,7 +49,8 @@ const INSTRUMENTS = [
   'バスクラリネット（Bass Clarinet）', 'コントラアルトクラリネット（Contra-Alto Clarinet）', 'コントラバスクラリネット（Contrabass Clarinet）', 'ソプラノサクソフォン（Soprano Saxophone）', 'アルトサクソフォン（Alto Saxophone）',
   'テナーサクソフォン（Tenor Saxophone）', 'バリトンサクソフォン（Baritone Saxophone）', 'トランペット（Trumpet）',
   'コルネット（Cornet）', 'ホルン（Horn in F / E♭）', 'トロンボーン（Trombone）', 'バストロンボーン（Bass Trombone）',
-  'ユーフォニアム（Euphonium）', 'チューバ（Tuba）', '打楽器（Percussion）', 'コントラバス（Contrabass / String Bass）'
+  'ユーフォニアム（Euphonium）', 'チューバ（Tuba）', '打楽器（Percussion）', 'コントラバス（Contrabass / String Bass）',
+  'エレキギター（Electric Guitar）', 'エレキベース（Electric Bass）', 'キーボード（電子ピアノ）'
 ];
 
 // 集計シートの階層。items は INSTRUMENTS の番号
@@ -64,7 +65,8 @@ const GROUPS = [
   { name: 'ユーフォニアム', items: [21] },
   { name: 'チューバ', items: [22] },
   { name: '打楽器', items: [23] },
-  { name: 'コントラバス', items: [24] }
+  { name: 'コントラバス', items: [24] },
+  { name: 'エレキ・鍵盤', items: [25, 26, 27] }
 ];
 
 const OTHER_GROUP = 'その他の楽器';

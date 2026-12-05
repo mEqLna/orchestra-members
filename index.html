@@ -208,7 +208,8 @@ const INSTRUMENTS = [
   "バスクラリネット（Bass Clarinet）","コントラアルトクラリネット（Contra-Alto Clarinet）","コントラバスクラリネット（Contrabass Clarinet）","ソプラノサクソフォン（Soprano Saxophone）","アルトサクソフォン（Alto Saxophone）",
   "テナーサクソフォン（Tenor Saxophone）","バリトンサクソフォン（Baritone Saxophone）","トランペット（Trumpet）",
   "コルネット（Cornet）","ホルン（Horn in F / E♭）","トロンボーン（Trombone）","バストロンボーン（Bass Trombone）",
-  "ユーフォニアム（Euphonium）","チューバ（Tuba）","打楽器（Percussion）","コントラバス（Contrabass / String Bass）"
+  "ユーフォニアム（Euphonium）","チューバ（Tuba）","打楽器（Percussion）","コントラバス（Contrabass / String Bass）",
+  "エレキギター（Electric Guitar）","エレキベース（Electric Bass）","キーボード（電子ピアノ）"
 ];
 // 階層表示のグループ（items は INSTRUMENTS の番号。1つだけのものは単独表示）
 const GROUPS = [
@@ -222,7 +223,8 @@ const GROUPS = [
   { name:"ユーフォニアム", items:[21] },
   { name:"チューバ",       items:[22] },
   { name:"打楽器",         items:[23] },
-  { name:"コントラバス",   items:[24] }
+  { name:"コントラバス",   items:[24] },
+  { name:"エレキ・鍵盤",   items:[25,26,27] }   // エレキギター・エレキベース・キーボード
 ];
 // Apps Script のウェブアプリURL（…/exec）をここに貼り付けます。
 // 空のままだと、このブラウザ内だけに保存するお試しモードで動きます。
