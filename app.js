@@ -7,19 +7,25 @@
     { href: BASE + "home.html",        label: "ホーム",                 icon: "🏠", key: "home.html" },
     { href: BASE,                      label: "参加登録・集計",         icon: "📝", key: "" },
     { href: BASE + "profile.html",     label: "メンバー紹介",           icon: "👥", key: "profile.html" },
-    { href: BASE + "instruments.html", label: "楽器手配",               icon: "🥁", key: "instruments.html" },
-    { href: BASE + "guide.html",       label: "オリエンテーション資料", icon: "📖", key: "guide.html" },
+    { href: BASE + "guide.html#s4",    label: "練習スケジュール",       icon: "📅", key: "guide.html#s4" },
     { href: BASE + "practice.html",    label: "自主練習",               icon: "🎺", key: "practice.html" },
+    { href: BASE + "guide.html",       label: "オリエンテーション資料", icon: "📖", key: "guide.html" },
+    { href: BASE + "instruments.html", label: "楽器手配",               icon: "🥁", key: "instruments.html" },
     { href: BASE + "board.html",       label: "掲示板",                 icon: "📌", key: "board.html" },
-    { href: OPENCHAT,                  label: "オープンチャット",       icon: "💬", key: "openchat" }
+    { href: OPENCHAT,                  label: "オープンチャット",       icon: "💬", key: "openchat" },
+    { href: BASE + "guide.html#s17",   label: "よくあるご質問",         icon: "❓", key: "guide.html#s17" }
   ];
   const path = location.pathname;
-  let cur = -1;
-  if (path.indexOf("/superbrass-openchat/") === 0) cur = (path === "/superbrass-openchat/" || path === "/superbrass-openchat/index.html") ? 7 : -1;
-  else {
-    const file = path.replace(/^.*\//, "");
-    cur = PAGES.findIndex(p => p.key === (file === "index.html" ? "" : file));
-  }
+  // いまのページ（オリエンテーション資料は、練習スケジュール・よくあるご質問の位置から開いたときはそちら扱い）
+  const findCur = () => {
+    if (path.indexOf("/superbrass-openchat/") === 0)
+      return (path === "/superbrass-openchat/" || path === "/superbrass-openchat/index.html") ? PAGES.findIndex(p => p.key === "openchat") : -1;
+    let file = path.replace(/^.*\//, "");
+    if (file === "index.html") file = "";
+    const withHash = PAGES.findIndex(p => p.key === file + location.hash);
+    return withHash >= 0 ? withHash : PAGES.findIndex(p => p.key === file);
+  };
+  let cur = findCur();
 
   const css = `
   .nav { display:none !important; }
@@ -78,6 +84,33 @@
   shade.onclick = () => openMenu(false);
   document.getElementById("ab-reload").onclick = e => { e.currentTarget.textContent = "…"; location.reload(); };
 
+  const sync = () => {
+    cur = findCur();
+    const p = cur >= 0 ? PAGES[cur] : null;
+    document.getElementById("ab-title").firstChild.textContent = p ? p.label : document.title;
+    document.querySelectorAll("#ab-dots i").forEach((d, i) => d.classList.toggle("on", i === cur));
+    drawer.querySelectorAll("a").forEach((a, i) => a.classList.toggle("cur", i === cur));
+  };
+  const reset = () => { document.body.classList.remove("ab-leave"); document.body.style.transform = ""; document.body.style.opacity = ""; };
+  // 同じページ内の移動（#s4 など）は読み込み直さずに位置だけ移る
+  function go(to){
+    const u = new URL(PAGES[to].href);
+    if (u.pathname === location.pathname && u.hash) {
+      location.hash = u.hash; reset(); busy = false; sync();
+      const el = document.querySelector(u.hash); if (el) el.scrollIntoView();
+    } else if (u.pathname === location.pathname && !u.hash) {
+      history.replaceState(null, "", u.pathname); reset(); busy = false; window.scrollTo(0, 0); sync();
+    } else location.href = PAGES[to].href;
+  }
+  drawer.addEventListener("click", e => {
+    const a = e.target.closest("a"); if (!a) return;
+    const i = [...drawer.querySelectorAll("a")].indexOf(a);
+    const u = new URL(PAGES[i].href);
+    if (u.pathname === location.pathname) { e.preventDefault(); openMenu(false); go(i); }
+  });
+  window.addEventListener("hashchange", sync);
+  let busy = false;
+
   if (!("ontouchstart" in window)) return;
 
   // 横にスクロールできる表などの上ではスワイプしない
@@ -95,7 +128,7 @@
   const tip = document.createElement("div"); tip.id = "ab-swipe";
   document.body.appendChild(pull); document.body.appendChild(tip);
 
-  let x0 = null, y0 = 0, t0 = 0, dx = 0, dy = 0, mode = "", busy = false;
+  let x0 = null, y0 = 0, t0 = 0, dx = 0, dy = 0, mode = "";
   window.addEventListener("touchstart", e => {
     if (busy || e.touches.length !== 1 || drawer.classList.contains("open")) { x0 = null; return; }
     const t = e.touches[0];
@@ -133,7 +166,7 @@
         busy = true;
         document.body.classList.add("ab-leave");
         document.body.style.transform = `translateX(${dx < 0 ? -40 : 40}px)`; document.body.style.opacity = ".4";
-        setTimeout(() => { location.href = PAGES[to].href; }, 160);
+        setTimeout(() => { go(to); }, 160);
       }
     } else if (!horiz && dy >= 70 && mode.indexOf("nopull") < 0 && atTop()) {
       busy = true; pull.textContent = "更新しています…"; pull.style.transform = "translate(-50%,0)";
@@ -142,5 +175,5 @@
     x0 = null;
   }, { passive: true });
   // 戻るボタンでページに戻ったとき、切り替え中の表示を元に戻す
-  window.addEventListener("pageshow", () => { busy = false; document.body.classList.remove("ab-leave"); document.body.style.transform = ""; document.body.style.opacity = ""; });
+  window.addEventListener("pageshow", () => { busy = false; reset(); });
 })();
