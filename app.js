@@ -9,7 +9,7 @@
     { href: BASE + "profile.html",     label: "メンバー紹介",           icon: "👥", key: "profile.html" },
     { href: BASE + "guide.html#s4",    label: "練習スケジュール",       icon: "📅", key: "guide.html#s4" },
     { href: BASE + "practice.html",    label: "自主練習",               icon: "🎺", key: "practice.html" },
-    { href: BASE + "guide.html",       label: "オリエンテーション資料", icon: "📖", key: "guide.html" },
+    { href: BASE + "guide.html",       label: "オリエン資料",           icon: "📖", key: "guide.html" },
     { href: BASE + "instruments.html", label: "楽器手配",               icon: "🥁", key: "instruments.html" },
     { href: BASE + "board.html",       label: "掲示板",                 icon: "📌", key: "board.html" },
     { href: OPENCHAT,                  label: "オープンチャット",       icon: "💬", key: "openchat" },
