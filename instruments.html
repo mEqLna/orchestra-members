@@ -83,6 +83,14 @@
     .wrap { padding:12px; }
     .card { padding:14px; }
     h1 { font-size:1.2rem; }
+    /* 楽器名の列を細くして、ほかの列を見やすくする */
+    td.inst { white-space:normal; width:6.5em; min-width:6.5em; max-width:6.5em; font-size:.78rem; line-height:1.35; word-break:break-all; padding:6px 5px; }
+    thead th.inst { width:6.5em; min-width:6.5em; max-width:6.5em; padding:6px 5px; }
+    tr.cat td.inst { white-space:nowrap; overflow:visible; }
+    table { min-width:860px; font-size:.82rem; }
+    th.m, td.m { width:28px; padding:6px 1px; }
+    .dot { min-width:20px; height:20px; line-height:20px; font-size:.68rem; }
+    .dot.zero { line-height:17px; }
   }
 </style>
 </head>
