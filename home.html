@@ -18,6 +18,9 @@
   body { margin:0; font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
   .hero { background:var(--accent); color:#fff; padding:calc(18px + env(safe-area-inset-top, 0px)) max(18px, env(safe-area-inset-right, 0px)) 22px max(18px, env(safe-area-inset-left, 0px)); }
   .hero-in { max-width:720px; margin:0 auto; display:flex; gap:14px; align-items:center; }
+  .hero-in > div { flex:1; min-width:0; }
+  .reload { flex:none; align-self:flex-start; border:1px solid rgba(255,255,255,.5); background:rgba(255,255,255,.12); color:#fff; border-radius:999px; padding:6px 12px; font:600 .8rem/1.3 inherit; font-family:inherit; cursor:pointer; white-space:nowrap; }
+  .reload:active { background:rgba(255,255,255,.3); }
   .hero img { width:56px; height:56px; border-radius:14px; flex:none; box-shadow:0 2px 6px rgba(0,0,0,.2); }
   .hero .t1 { font-size:.8rem; opacity:.85; margin:0; }
   .hero h1 { font-size:1.25rem; margin:0; line-height:1.35; }
@@ -60,6 +63,7 @@
   <div class="hero-in">
     <img src="img/icon-192.png" alt="">
     <div><p class="t1">＜音の津＞創造プロジェクト</p><h1>アルス・スーパーブラス<br>第2回定期演奏会</h1></div>
+    <button class="reload" id="reload" type="button" aria-label="最新の情報に更新">↻ 更新</button>
   </div>
   <div class="count" id="count"></div>
 </header>
@@ -142,6 +146,8 @@ const isToday = d => d.getTime() === today.getTime();
   // ホーム画面から開いているときは「追加のしかた」を隠す
   if(window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone) document.getElementById("install").style.display = "none";
 })();
+
+document.getElementById("reload").onclick = e => { e.currentTarget.textContent = "更新中…"; location.reload(); };
 
 fetch(API_URL).then(r => r.json()).then(j => {
   const posts = Array.isArray(j.board) ? j.board.slice(0, 3) : [];
