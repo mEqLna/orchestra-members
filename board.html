@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>掲示板</title>
+<style>
+  :root { --bg:#f6f4ef; --card:#fff; --ink:#222; --sub:#666; --accent:#2b5d8a; --line:#e2ded4; --warn:#c0392b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; background:var(--bg); color:var(--ink); line-height:1.7; }
+  .wrap { max-width:960px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.4rem; margin:8px 0 4px; }
+  h2 { font-size:1.1rem; margin:0 0 12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; }
+  .intro { color:var(--sub); font-size:.92rem; margin:0 0 14px; }
+  .nav { display:flex; gap:6px; margin:4px 0 14px; flex-wrap:wrap; }
+  .nav a { padding:6px 14px; border:1px solid var(--line); border-radius:999px; background:var(--card); color:var(--accent); text-decoration:none; font-size:.88rem; }
+  .nav a.cur { background:var(--accent); color:#fff; border-color:var(--accent); }
+  label.f { display:block; font-weight:600; margin-bottom:4px; }
+  input[type=text], input[type=password], select, textarea { width:100%; padding:9px; font-size:1rem; border:1px solid #bbb; border-radius:6px; background:#fff; font-family:inherit; }
+  textarea { resize:vertical; min-height:110px; }
+  .row { margin-bottom:12px; }
+  .cols { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:0 14px; }
+  button { font-size:1rem; padding:9px 18px; border:0; border-radius:6px; background:var(--accent); color:#fff; cursor:pointer; font-family:inherit; }
+  button.sub { background:#eee; color:#333; border:1px solid #ccc; }
+  button.small { font-size:.78rem; padding:3px 10px; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .msg { color:var(--warn); min-height:1.4em; margin:6px 0 0; font-size:.9rem; }
+  .ok { color:#287a3e; }
+  .note { color:var(--sub); font-size:.85rem; }
+  details.form > summary { cursor:pointer; font-weight:700; color:var(--accent); font-size:1.05rem; list-style:none; }
+  details.form > summary::-webkit-details-marker { display:none; }
+  details.form > summary::before { content:"＋ "; }
+  details.form[open] > summary::before { content:"－ "; }
+  details.form[open] > summary { margin-bottom:12px; }
+  .filters { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 12px; }
+  .chip { border:1px solid var(--line); border-radius:999px; padding:3px 12px; font-size:.85rem; background:#fff; cursor:pointer; color:var(--ink); }
+  .chip.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .post { border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin-bottom:10px; background:#fdfcf9; }
+  .post.new { border-color:#e8a33d; }
+  .post .meta { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; font-size:.8rem; color:var(--sub); }
+  .post h3 { margin:4px 0 6px; font-size:1.02rem; }
+  .post .body { white-space:pre-wrap; overflow-wrap:anywhere; font-size:.94rem; }
+  .post .foot { display:flex; justify-content:flex-end; gap:6px; margin-top:6px; align-items:center; flex-wrap:wrap; }
+  .post .foot input { width:9em; padding:4px 8px; font-size:.85rem; }
+  .cat { font-size:.72rem; font-weight:700; padding:1px 8px; border-radius:999px; border:1px solid; white-space:nowrap; }
+  .c-お知らせ { color:#2b5d8a; background:#eaf2f9; border-color:#9bb9d3; }
+  .c-呼びかけ・募集 { color:#287a3e; background:#eaf6ed; border-color:#9fcfab; }
+  .c-質問 { color:#b5591a; background:#fdf1e7; border-color:#f0c29e; }
+  .c-その他 { color:#666; background:#f3f3f3; border-color:#ccc; }
+  .who { font-weight:700; color:var(--ink); }
+  .who.office { color:var(--accent); }
+  .newmark { font-size:.7rem; font-weight:700; color:#fff; background:#e8a33d; border-radius:4px; padding:0 6px; }
+  .empty { color:var(--sub); font-size:.92rem; }
+  .delbox { display:none; gap:6px; align-items:center; }
+  .delbox.show { display:flex; }
+  @media (max-width:680px){ .wrap { padding:12px; } .card { padding:14px; } h1 { font-size:1.2rem; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav"><a href="./">参加登録・集計</a><a href="profile.html">メンバー紹介</a><a href="instruments.html">楽器手配</a><a href="guide.html">オリエンテーション資料</a><a href="practice.html">自主練習</a><a href="board.html" class="cur">掲示板</a><a href="https://meqlna.github.io/superbrass-openchat/">オープンチャット</a></nav>
+  <h1>掲示板</h1>
+  <p class="intro">メンバーなら誰でもお知らせを書き込めます。自主練習の呼びかけ、落とし物、質問などにお使いください。欠席・遅刻の連絡は、これまでどおりパートのオープンチャットでパートリーダーへお願いします。</p>
+
+  <div class="card">
+    <details class="form" id="formBox">
+      <summary>書き込む</summary>
+      <div class="cols">
+        <div class="row">
+          <label class="f" for="who">お名前</label>
+          <select id="who"><option value="">選択してください</option></select>
+        </div>
+        <div class="row">
+          <label class="f" for="cat">区分</label>
+          <select id="cat"></select>
+        </div>
+      </div>
+      <div class="row">
+        <label class="f" for="title">タイトル</label>
+        <input type="text" id="title" maxlength="60" placeholder="例：12/13（日）18時から楽屋2でクラリネットの自主練習をします" autocomplete="off">
+      </div>
+      <div class="row">
+        <label class="f" for="body">本文</label>
+        <textarea id="body" maxlength="1000" placeholder="1000文字まで"></textarea>
+      </div>
+      <div class="row">
+        <label class="f" for="key">削除キー（任意）</label>
+        <input type="password" id="key" maxlength="30" autocomplete="new-password" placeholder="あとで自分で消したいときに使う合言葉">
+        <p class="note" style="margin:4px 0 0">削除キーを決めておくと、あとでその投稿を自分で消せます。決めなかった投稿の削除は事務局にご連絡ください。</p>
+      </div>
+      <p class="note">書き込みはメンバー全員が見られます。電話番号や住所など、個人の連絡先は書かないでください。</p>
+      <div class="actions" style="margin-top:8px">
+        <button id="post">書き込む</button>
+      </div>
+      <p class="msg" id="msg"></p>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2>お知らせ一覧</h2>
+    <div class="filters" id="filters"></div>
+    <div id="list"><p class="empty">読み込み中…</p></div>
+  </div>
+</div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbyX8X-r6zzZz9zajRTqVbgt-G6ll5e5VBJa42nWpxDQAcP9_TFs4ua2BReqlkfb8aWE/exec";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CATS = ["お知らせ","呼びかけ・募集","質問","その他"];
+const OFFICE = "事務局";
+
+const PART_ALIAS = { "ピッコロ・フルート":"フルート", "トランペット・コルネット":"トランペット" };
+const partName = p => PART_ALIAS[String(p).replace(/[•･]/g, "・")] || p;
+const normName = n => String(n).replace(/[\s　]+/g, "");
+// 苗字だけ表示する（同じ苗字の人がいるときだけ名の頭文字を添える）。メンバー紹介ページと同じ規則
+const SURNAME_FIX = { "高野谷郁美":"高野谷", "長谷川奈保":"長谷川", "岡司":"岡", "倭美貴":"倭", "堀健太郎":"堀" };
+function nameParts(name){
+  const s = String(name).trim();
+  if(SURNAME_FIX[s]) return { sei: SURNAME_FIX[s], mei: s.slice(SURNAME_FIX[s].length) };
+  const parts = s.split(/[\s　]+/).filter(Boolean);
+  if(parts.length >= 2) return { sei: parts[0], mei: parts.slice(1).join("") };
+  if(s.length >= 3) return { sei: s.slice(0, 2), mei: s.slice(2) };
+  return { sei: s, mei: "" };
+}
+let roster = [], posts = [], filt = "";
+function labeler(){
+  const bySei = {};
+  roster.forEach(r => { const p = nameParts(r.name); (bySei[p.sei] = bySei[p.sei] || []).push(p.mei); });
+  return name => {
+    const { sei, mei } = nameParts(name);
+    const others = bySei[sei] || [];
+    if(others.length < 2 || !mei) return sei;
+    const sameInitial = others.filter(m => m.charAt(0) === mei.charAt(0)).length > 1;
+    return `${sei}（${sameInitial ? mei.slice(0, 2) : mei.charAt(0)}）`;
+  };
+}
+
+async function callApi(body){
+  const opt = body ? { method:"POST", body:JSON.stringify(body) } : {};
+  const res = await fetch(API_URL, opt);
+  const j = await res.json();
+  if(!j.ok) throw new Error(j.error || "通信に失敗しました");
+  return j;
+}
+function applyState(j){
+  roster = Array.isArray(j.roster) ? j.roster : [];
+  posts = Array.isArray(j.board) ? j.board : [];
+}
+
+function buildWho(){
+  const sel = $("who"), cur = sel.value, label = labeler(), groups = [];
+  roster.forEach(r => {
+    const part = partName(r.part);
+    let g = groups.find(x => x.part === part);
+    if(!g) groups.push(g = { part, names: [] });
+    g.names.push(r.name);
+  });
+  sel.innerHTML = '<option value="">選択してください</option>' +
+    groups.map(g => `<optgroup label="${esc(g.part)}">` + g.names.map(n => `<option value="${esc(n)}">${esc(label(n))}</option>`).join("") + `</optgroup>`).join("") +
+    `<optgroup label="事務局"><option value="${OFFICE}">${OFFICE}</option></optgroup>`;
+  sel.value = cur; if(sel.value !== cur) sel.value = "";
+}
+$("cat").innerHTML = CATS.map(c => `<option>${esc(c)}</option>`).join("");
+
+// 本文のURLをリンクにする（エスケープ後に変換）
+const linkify = s => esc(s).replace(/https?:\/\/[^\s<>"']+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+
+function whoLabel(name){
+  if(name === OFFICE) return `<span class="who office">${OFFICE}</span>`;
+  const r = roster.find(x => normName(x.name) === normName(name));
+  const lab = labeler()(r ? r.name : name);
+  return `<span class="who">${esc(lab)}</span>${r ? `（${esc(partName(r.part))}）` : ""}`;
+}
+
+function render(){
+  const cnt = {}; posts.forEach(p => cnt[p.cat] = (cnt[p.cat] || 0) + 1);
+  $("filters").innerHTML = `<button class="chip ${filt ? "" : "on"}" data-c="">すべて ${posts.length}</button>` +
+    CATS.filter(c => cnt[c]).map(c => `<button class="chip ${filt === c ? "on" : ""}" data-c="${esc(c)}">${esc(c)} ${cnt[c]}</button>`).join("");
+  const list = posts.filter(p => !filt || p.cat === filt);
+  const recent = Date.now() - 3 * 24 * 3600 * 1000;
+  $("list").innerHTML = list.length ? list.map(p => {
+    const t = new Date(String(p.at).replace(/\//g, "-").replace(" ", "T") + ":00+09:00").getTime();
+    const isNew = t > recent;
+    const cat = CATS.includes(p.cat) ? p.cat : "その他";
+    return `<div class="post ${isNew ? "new" : ""}">
+      <div class="meta"><span class="cat c-${esc(cat)}">${esc(cat)}</span>${isNew ? '<span class="newmark">NEW</span>' : ""}<span>${whoLabel(p.name)}</span><span>${esc(p.at)}</span></div>
+      <h3>${esc(p.title)}</h3>
+      <div class="body">${linkify(p.body)}</div>
+      ${p.deletable ? `<div class="foot"><button class="sub small askdel" data-id="${p.id}">削除</button>
+        <span class="delbox" id="del-${p.id}"><input type="password" placeholder="削除キー" autocomplete="off"><button class="small dodel" data-id="${p.id}">消す</button><button class="sub small nodel" data-id="${p.id}">やめる</button></span></div>` : ""}
+    </div>`;
+  }).join("") : `<p class="empty">${filt ? "この区分の書き込みはまだありません。" : "まだ書き込みはありません。"}</p>`;
+}
+$("filters").addEventListener("click", e => { const c = e.target.closest(".chip"); if(!c) return; filt = c.dataset.c; render(); });
+
+function setMsg(t, ok){ const m = $("msg"); m.textContent = t; m.className = "msg" + (ok ? " ok" : ""); }
+let busy = false;
+$("post").onclick = async () => {
+  if(busy) return;
+  const item = { name:$("who").value, cat:$("cat").value, title:$("title").value.trim(), body:$("body").value.trim(), key:$("key").value };
+  if(!item.name){ setMsg("お名前を選んでください。"); return; }
+  if(!item.title){ setMsg("タイトルを入力してください。"); return; }
+  if(!item.body){ setMsg("本文を入力してください。"); return; }
+  busy = true; setMsg("書き込んでいます…", true);
+  try {
+    const j = await callApi({ action:"postBoard", item });
+    applyState(j); filt = ""; render();
+    $("title").value = ""; $("body").value = ""; $("key").value = "";
+    setMsg("書き込みました。", true);
+    try { localStorage.setItem("board_who", item.name); } catch(e){}
+  } catch(e){ setMsg("書き込めませんでした：" + e.message); }
+  busy = false;
+};
+
+$("list").addEventListener("click", async e => {
+  const a = e.target.closest(".askdel"), no = e.target.closest(".nodel"), go = e.target.closest(".dodel");
+  if(a){ $("del-" + a.dataset.id).classList.add("show"); a.style.display = "none"; return; }
+  if(no){ $("del-" + no.dataset.id).classList.remove("show"); render(); return; }
+  if(go){
+    if(busy) return;
+    const box = $("del-" + go.dataset.id), key = box.querySelector("input").value;
+    if(!key){ box.querySelector("input").focus(); return; }
+    busy = true; go.textContent = "…";
+    try { const j = await callApi({ action:"deleteBoard", id:Number(go.dataset.id), key }); applyState(j); render(); }
+    catch(err){ go.textContent = "消す"; alertInline(box, err.message); }
+    busy = false;
+  }
+});
+function alertInline(box, text){
+  let s = box.querySelector(".err"); if(!s){ s = document.createElement("span"); s.className = "err msg"; s.style.margin = "0"; box.appendChild(s); }
+  s.textContent = text;
+}
+
+callApi().then(j => {
+  applyState(j); buildWho(); render();
+  try { const w = localStorage.getItem("board_who"); if(w){ $("who").value = w; if($("who").value !== w) $("who").value = ""; } } catch(e){}
+}).catch(e => { $("list").innerHTML = `<p class="empty">読み込めませんでした：${esc(e.message)}</p>`; });
+</script>
+</body>
+</html>

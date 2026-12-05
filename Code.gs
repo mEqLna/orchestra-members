@@ -370,6 +370,84 @@ function delArrange_(id) {
   if (row > 0) a.deleteRow(row);
 }
 
+// ===== 掲示板ページ（board.html）向け =====
+// 「掲示板」シート：A ID B投稿日時 C名前 D区分 Eタイトル F本文 G削除キー（ハッシュ） H状態（空欄＝表示、削除＝非表示）
+const BOARD = '掲示板';
+const BOARD_CATS = ['お知らせ', '呼びかけ・募集', '質問', 'その他'];
+const BOARD_OFFICE = '事務局';
+
+function boardSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let b = ss.getSheetByName(BOARD);
+  if (!b) {
+    b = ss.insertSheet(BOARD);
+    b.getRange(1, 1, 1, 8).setValues([['ID', '投稿日時', '名前', '区分', 'タイトル', '本文', '削除キー', '状態']])
+      .setFontWeight('bold').setBackground('#f0ede4');
+    b.setFrozenRows(1);
+    b.getRange('C:H').setNumberFormat('@');
+    [40, 130, 140, 110, 220, 420, 90, 60].forEach((w, i) => b.setColumnWidth(i + 1, w));
+  }
+  return b;
+}
+
+function readBoard_() {
+  const b = boardSheet_();
+  const n = b.getLastRow() - 1;
+  if (n < 1) return [];
+  return b.getRange(2, 1, n, 8).getValues()
+    .filter(r => String(r[0]).trim() !== '' && String(r[7]).trim() !== '削除')
+    .map(r => ({
+      id: Number(r[0]),
+      at: r[1] instanceof Date ? Utilities.formatDate(r[1], 'Asia/Tokyo', 'yyyy/MM/dd HH:mm') : String(r[1] || ''),
+      name: String(r[2] || ''),
+      cat: String(r[3] || ''),
+      title: String(r[4] || ''),
+      body: String(r[5] || ''),
+      deletable: String(r[6] || '') !== ''
+    }))
+    .sort((a, b2) => b2.id - a.id)
+    .slice(0, 300);
+}
+
+function boardHash_(key) {
+  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'superbrass:' + key, Utilities.Charset.UTF_8);
+  return bytes.map(v => ('0' + (v & 0xff).toString(16)).slice(-2)).join('');
+}
+
+function postBoard_(x) {
+  let name = clean_(x.name, 50);
+  if (name !== BOARD_OFFICE) {
+    const hit = readRoster_().find(r => normName_(r.name) === normName_(name));
+    if (!hit) throw new Error('メンバー名簿に見つからないお名前です。');
+    name = hit.name;
+  }
+  const cat = BOARD_CATS.indexOf(String(x.cat || '')) >= 0 ? String(x.cat) : 'その他';
+  const title = clean_(x.title, 60);
+  const body = cleanMulti_(x.body, 1000);
+  if (!title) throw new Error('タイトルを入力してください');
+  if (!body) throw new Error('本文を入力してください');
+  const key = clean_(x.key, 30);
+  const b = boardSheet_();
+  const last = b.getLastRow();
+  const ids = last >= 2 ? b.getRange(2, 1, last - 1, 1).getValues().map(r => Number(r[0]) || 0) : [];
+  const id = Math.max(0, ...ids) + 1;
+  b.getRange(Math.max(last, 1) + 1, 1, 1, 8).setValues([[id, new Date(), name, cat, title, body, key ? boardHash_(key) : '', '']]);
+}
+
+// 削除キーが合うときだけ非表示にする（行は残す）
+function delBoard_(id, key) {
+  const b = boardSheet_();
+  const last = b.getLastRow();
+  if (last < 2) throw new Error('投稿が見つかりません');
+  const rows = b.getRange(2, 1, last - 1, 8).getValues();
+  const i = rows.findIndex(r => Number(r[0]) === Number(id));
+  if (i < 0 || String(rows[i][7]).trim() === '削除') throw new Error('投稿が見つかりません');
+  const stored = String(rows[i][6] || '');
+  if (!stored) throw new Error('削除キーのない投稿です。削除は事務局にご連絡ください');
+  if (boardHash_(clean_(key, 30)) !== stored) throw new Error('削除キーが違います');
+  b.getRange(i + 2, 8).setValue('削除');
+}
+
 // ===== ウェブアプリ（HTMLから呼ばれる） =====
 function state_() {
   return {
@@ -380,7 +458,8 @@ function state_() {
     aliases: readAliases_(),
     roster: readRoster_(),
     profiles: readProfiles_(),
-    arrange: readArrange_()
+    arrange: readArrange_(),
+    board: readBoard_()
   };
 }
 
@@ -402,6 +481,8 @@ function doPost(e) {
     else if (req.action === 'deleteProfile') delProfile_(String(req.name || ''));
     else if (req.action === 'saveArrange') setArrange_(req.item || {});
     else if (req.action === 'deleteArrange') delArrange_(req.id);
+    else if (req.action === 'postBoard') postBoard_(req.item || {});
+    else if (req.action === 'deleteBoard') delBoard_(req.id, String(req.key || ''));
     else throw new Error('不明な操作です');
     return json_(state_());
   } catch (err) {
