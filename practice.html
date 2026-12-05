@@ -60,6 +60,7 @@
   figcaption { font-size:.82rem; color:var(--sub); margin-top:4px; }
   .badge { display:inline-block; font-size:.72rem; font-weight:700; padding:0 8px; border-radius:999px; background:var(--accent); color:#fff; vertical-align:middle; margin-left:6px; }
   #nextBox:empty { display:none; }
+  #nextBox.today { background:#fdf1e7; border:1px solid #f0c29e; color:#7a3d12; }
   @media (max-width:680px){ .wrap { padding:12px; } .card { padding:14px; } h1 { font-size:1.2rem; } table { font-size:.86rem; } }
 </style>
 </head>
@@ -67,7 +68,7 @@
 <div class="wrap" id="top">
   <nav class="nav"><a href="home.html">ホーム</a><a href="./">参加登録・集計</a><a href="profile.html">メンバー紹介</a><a href="instruments.html">楽器手配</a><a href="guide.html">オリエンテーション資料</a><a href="practice.html" class="cur">自主練習</a><a href="board.html">掲示板</a><a href="https://meqlna.github.io/superbrass-openchat/">オープンチャット</a></nav>
   <h1>自主練習ガイド</h1>
-  <div class="box" id="nextBox" style="margin:4px 0 14px;font-size:1.02rem;background:#fdf1e7;border:1px solid #f0c29e;color:#7a3d12"></div>
+  <div class="box" id="nextBox" style="margin:4px 0 14px;font-size:1.02rem"></div>
   <p class="intro">自主練習日に部屋を使うときに必要なことだけをまとめました。詳しくは<a href="guide.html">オリエンテーション資料</a>もご覧ください。</p>
   <div class="jump"><a href="#days">日程</a><a href="#borrow">借りる・返す</a><a href="#items">譜面台・イス・長机</a><a href="#map">フロアマップ</a><a href="#aircon">空調</a><a href="#other">合奏日・その他の日</a></div>
 
@@ -193,6 +194,7 @@
   const box = document.getElementById("nextBox");
   if(next){
     const c = next.children, isToday = d(next.dataset.d).getTime() === today.getTime();
+    if(isToday) box.classList.add("today");
     box.innerHTML = `<b>${isToday ? "今日は自主練習日です" : "次の自主練習日"}</b>：${c[0].textContent}　18:00〜21:00<br>使える部屋：${c[2].textContent}`;
   } else {
     box.innerHTML = "<b>12月の自主練習日は終わりました。</b>1月以降の日程はオープンチャットでお知らせします。";
