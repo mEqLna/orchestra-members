@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自主練習ガイド</title>
+<style>
+  :root { --bg:#f6f4ef; --card:#fff; --ink:#222; --sub:#666; --accent:#2b5d8a; --line:#e2ded4; --warn:#c0392b; --soft:#eaf2f9; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; scroll-padding-top:12px; }
+  body { margin:0; font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; background:var(--bg); color:var(--ink); line-height:1.75; }
+  .wrap { max-width:960px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.4rem; margin:8px 0 4px; }
+  h2 { font-size:1.12rem; margin:0 0 10px; }
+  h3 { font-size:.98rem; margin:14px 0 6px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:16px; }
+  .intro { color:var(--sub); font-size:.92rem; margin:0 0 14px; }
+  .nav { display:flex; gap:6px; margin:4px 0 14px; flex-wrap:wrap; }
+  .nav a { padding:6px 14px; border:1px solid var(--line); border-radius:999px; background:var(--card); color:var(--accent); text-decoration:none; font-size:.88rem; }
+  .nav a.cur { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .jump { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 14px; }
+  .jump a { padding:4px 12px; border:1px solid var(--line); border-radius:999px; background:#fff; color:var(--accent); text-decoration:none; font-size:.85rem; }
+  a { color:var(--accent); word-break:break-all; }
+  p { margin:6px 0; }
+  ul, ol { margin:6px 0; padding-left:1.4em; }
+  .note { color:var(--sub); font-size:.85rem; }
+  .warn { color:var(--warn); font-weight:700; }
+  .box { background:var(--soft); border-radius:8px; padding:10px 14px; margin:10px 0; }
+  .box.alert { background:#fdf1e7; }
+  .key { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:8px; margin:6px 0 4px; }
+  .key div { background:#faf8f3; border:1px solid var(--line); border-radius:8px; padding:8px 12px; }
+  .key b { display:block; font-size:.78rem; color:var(--sub); font-weight:600; }
+  .key span { font-size:1.05rem; font-weight:700; }
+  .tbl { overflow-x:auto; margin:8px 0; }
+  table { border-collapse:collapse; width:100%; font-size:.92rem; background:#fff; }
+  th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th { background:#f0ede4; white-space:nowrap; }
+  td.nw { white-space:nowrap; }
+  tr.past td { opacity:.4; }
+  tr.next td { background:#fdf8e3; font-weight:700; }
+  .mk { display:inline-block; min-width:1.6em; text-align:center; font-weight:700; color:var(--accent); }
+  .steps { counter-reset:s; list-style:none; padding:0; }
+  .steps li { counter-increment:s; position:relative; padding-left:2em; margin:6px 0; }
+  .steps li::before { content:counter(s); position:absolute; left:0; top:.15em; width:1.5em; height:1.5em; border-radius:50%; background:var(--accent); color:#fff; font-size:.78rem; display:flex; align-items:center; justify-content:center; }
+  .cols2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
+  .wb { display:grid; gap:4px; counter-reset:w; list-style:none; padding:0; }
+  .wb li { counter-increment:w; }
+  .wb li::before { content:"①"; }
+  .wb li:nth-child(2)::before { content:"②"; }
+  .wb li:nth-child(3)::before { content:"③"; }
+  figure { margin:10px 0; }
+  figure img { width:100%; height:auto; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  figcaption { font-size:.82rem; color:var(--sub); margin-top:4px; }
+  .badge { display:inline-block; font-size:.72rem; font-weight:700; padding:0 8px; border-radius:999px; background:var(--accent); color:#fff; vertical-align:middle; margin-left:6px; }
+  #nextBox:empty { display:none; }
+  @media (max-width:680px){ .wrap { padding:12px; } .card { padding:14px; } h1 { font-size:1.2rem; } table { font-size:.86rem; } }
+</style>
+</head>
+<body>
+<div class="wrap" id="top">
+  <nav class="nav"><a href="./">参加登録・集計</a><a href="profile.html">メンバー紹介</a><a href="instruments.html">楽器手配</a><a href="guide.html">オリエンテーション資料</a><a href="practice.html" class="cur">自主練習</a><a href="https://meqlna.github.io/superbrass-openchat/">オープンチャット</a></nav>
+  <h1>自主練習ガイド</h1>
+  <p class="intro">自主練習日に部屋を使うときに必要なことだけをまとめました。詳しくは<a href="guide.html">オリエンテーション資料</a>もご覧ください。</p>
+  <div class="jump"><a href="#days">日程</a><a href="#borrow">借りる・返す</a><a href="#items">譜面台・イス・長机</a><a href="#map">フロアマップ</a><a href="#aircon">空調</a><a href="#other">合奏日・その他の日</a></div>
+
+  <div class="card">
+    <div class="key">
+      <div><b>使える時間</b><span>18:00〜21:00</span></div>
+      <div><b>鍵の貸し出し</b><span>17:55から</span></div>
+      <div><b>料金・予約</b><span>無料・予約なし</span></div>
+      <div><b>持っていくもの</b><span>メンバーパス</span></div>
+    </div>
+    <ul>
+      <li>団員なら、予約なし・無料で指定の部屋を使えます。<b>1名からでも</b>使えます。</li>
+      <li>使えるのは、<b>本コンサートの演奏練習のみ</b>です。</li>
+      <li>メンバーパス（名札）の<b>裏面が利用許可書</b>です。窓口で提示してください。メンバーパスは月替りです。</li>
+      <li>パート内で声をかけ合ってご活用ください。同じ部屋を複数のパートで使うこともあります。</li>
+    </ul>
+    <div class="box" id="nextBox"></div>
+  </div>
+
+  <section class="card" id="days">
+    <h2>自主練習日の日程（12月）</h2>
+    <p><span class="mk">◎</span>ときの風ホール、楽屋1〜4、アートスペース、楽屋5・6<br><span class="mk">○</span>ときの風ホール、楽屋1〜4</p>
+    <div class="tbl"><table id="days-tbl">
+      <tr><th>日付</th><th>部屋</th><th>使える部屋</th></tr>
+      <tr data-d="2026-12-03"><td class="nw">12月3日（木）</td><td>◎</td><td>ときの風ホール、楽屋1〜4、アートスペース、楽屋5・6</td></tr>
+      <tr data-d="2026-12-04"><td class="nw">12月4日（金）</td><td>○</td><td>ときの風ホール、楽屋1〜4</td></tr>
+      <tr data-d="2026-12-05"><td class="nw">12月5日（土）</td><td>○</td><td>ときの風ホール、楽屋1〜4</td></tr>
+      <tr data-d="2026-12-06"><td class="nw">12月6日（日）</td><td>◎</td><td>ときの風ホール、楽屋1〜4、アートスペース、楽屋5・6</td></tr>
+      <tr data-d="2026-12-07"><td class="nw">12月7日（月）</td><td>◎</td><td>ときの風ホール、楽屋1〜4、アートスペース、楽屋5・6</td></tr>
+      <tr data-d="2026-12-09"><td class="nw">12月9日（水）</td><td>◎</td><td>ときの風ホール、楽屋1〜4、アートスペース、楽屋5・6</td></tr>
+      <tr data-d="2026-12-10"><td class="nw">12月10日（木）</td><td>◎</td><td>ときの風ホール、楽屋1〜4、アートスペース、楽屋5・6</td></tr>
+      <tr data-d="2026-12-13"><td class="nw">12月13日（日）</td><td>◎</td><td>ときの風ホール、楽屋1〜4、アートスペース、楽屋5・6</td></tr>
+      <tr data-d="2026-12-17"><td class="nw">12月17日（木）</td><td>◎</td><td>ときの風ホール、楽屋1〜4、アートスペース、楽屋5・6</td></tr>
+      <tr data-d="2026-12-19"><td class="nw">12月19日（土）</td><td>○</td><td>ときの風ホール、楽屋1〜4</td></tr>
+      <tr data-d="2026-12-20"><td class="nw">12月20日（日）</td><td>○</td><td>ときの風ホール、楽屋1〜4</td></tr>
+      <tr data-d="2026-12-21"><td class="nw">12月21日（月）</td><td>○</td><td>ときの風ホール、楽屋1〜4</td></tr>
+      <tr data-d="2026-12-24"><td class="nw">12月24日（木）</td><td>◎</td><td>ときの風ホール、楽屋1〜4、アートスペース、楽屋5・6</td></tr>
+      <tr data-d="2026-12-28"><td class="nw">12月28日（月）</td><td>◎</td><td>ときの風ホール、楽屋1〜4、アートスペース、楽屋5・6</td></tr>
+    </table></div>
+    <p class="note">終わった日は薄く、次の自主練習日は色付きで表示しています。1月以降の日程はオープンチャットでお知らせします。</p>
+  </section>
+
+  <section class="card" id="borrow">
+    <h2>部屋を借りる・返す</h2>
+    <div class="cols2">
+      <div><h3>使うとき</h3><ol class="steps">
+        <li>1階<b>サービスセンター</b>で、メンバーパス（名札）の裏面の利用許可書を提示する</li>
+        <li><b>鍵貸出簿</b>に、お名前・貸出時刻・パート・部屋名を記入する</li>
+        <li>スタッフから、<b>鍵・利用報告書・ミニホワイトボード</b>を受け取る</li></ol></div>
+      <div><h3>返すとき</h3><ol class="steps">
+        <li>部屋を使う前の状態に戻す（椅子・譜面台の配置、ゴミの持ち帰り、消灯）</li>
+        <li>サービスセンターで鍵とミニホワイトボードを返し、<b>利用報告書</b>を記入して提出する</li>
+        <li>鍵貸出簿に、返却者名と時刻を記入する</li></ol></div>
+    </div>
+    <h3>ミニホワイトボードの使い方</h3>
+    <p>次の3つを書いて、使う部屋のドアに貼ってください。</p>
+    <ul class="wb">
+      <li>使用しているパート名</li>
+      <li>他のパートのメンバーも入って使ってよいか</li>
+      <li>書いた人の名前</li>
+    </ul>
+    <div class="box"><b>利用報告書は誰が書く？</b><br>最初に鍵を借りた人が受け取り、<b>最後に部屋を出て鍵を返す人</b>が記入して提出します。</div>
+    <div class="box"><b>ときの風ホール・アートスペースの鍵</b><br>鍵の貸し出しはありません。職員が解錠・照明点灯を行います。</div>
+    <p class="note">利用方法の詳細：<a href="https://meqlna.github.io/superbrass-openchat/shinsei-202612/" target="_blank" rel="noopener">https://meqlna.github.io/superbrass-openchat/shinsei-202612/</a>（ページ下部）</p>
+  </section>
+
+  <section class="card" id="items">
+    <h2>譜面台・イス・長机</h2>
+    <p>各自で出し入れしてください。</p>
+    <div class="tbl"><table>
+      <tr><th>もの</th><th>置き場所</th><th>返すとき</th></tr>
+      <tr><td>譜面台</td><td>楽屋3の前の廊下</td><td>カートに20台ずつ。数を確認してください</td></tr>
+      <tr><td>イス（黒いイス）</td><td>アートスペース倉庫</td><td>数を確認してください</td></tr>
+      <tr><td>長机（茶色い机）</td><td>ホール下袖から出た廊下</td><td>面を合わせて収納してください</td></tr>
+    </table></div>
+    <p class="warn">★イス・譜面台は、指定の数になるようラックに戻してください。</p>
+    <p class="warn">★打楽器を運ぶときは、ティンパニのフープ（縁）・ヘッドを掴まず、側面の垂直フレームを掴んでください。電子ピアノは非常に重いので、落とさないよう注意してください。</p>
+  </section>
+
+  <section class="card" id="map">
+    <h2>1階フロアマップ</h2>
+    <figure><a href="img/floor1f.jpg" target="_blank" rel="noopener"><img src="img/floor1f.jpg" alt="津市久居アルスプラザ 1階平面図（譜面台・長机・打楽器・イスの置き場所、サービスセンターの位置）" loading="lazy"></a>
+      <figcaption>練習部屋の利用手続きはサービスセンターで。画像をタップすると拡大して見られます。自動販売機は2階にあります。</figcaption></figure>
+  </section>
+
+  <section class="card" id="aircon">
+    <h2>空調（冷暖房）</h2>
+    <ul>
+      <li><b>ときの風ホール・アートスペース：</b>自主練習日は空調がつきません。</li>
+      <li><b>楽屋：</b>空調がつきます。鍵の貸し出し時に、窓口でご希望をお伝えください。</li>
+      <li>エアコンの電源はサービスセンター側で管理します。温度・風量の調整はお部屋のパネルで操作してください。</li>
+    </ul>
+  </section>
+
+  <section class="card" id="other">
+    <h2>合奏練習日・自主練習日以外の日</h2>
+    <h3>合奏練習日（指揮者練習の日）</h3>
+    <p>楽屋1〜4を18:00〜21:00に練習室として使えます（鍵の貸し出しは17:55から、メンバーパスの裏面を窓口で提示）。アートスペースは、当日空いている場合のみ使えます（事務局にお尋ねください）。</p>
+    <h3>自主練習日以外の日</h3>
+    <p>一般の利用者と同じように部屋を予約できます（有料）。メンバーパスの利用許可書は、通常の予約には使えません。</p>
+    <div class="tbl"><table>
+      <tr><th>部屋</th><th>料金</th></tr>
+      <tr><td>ミュージックルーム1（定員：5名）</td><td>1時間 400円</td></tr>
+      <tr><td>ミュージックルーム2（定員：5名）</td><td>1時間 300円</td></tr>
+      <tr><td>バンドルーム（定員：5名）</td><td>1時間 400円</td></tr>
+      <tr><td>ピアノルーム（定員：3名）</td><td>1時間 300円</td></tr>
+    </table></div>
+    <p class="note">1時間単位。冷暖房を使う場合は、利用料金の10分の3を加算します。予約の流れは<a href="guide.html#s8">オリエンテーション資料 8</a>をご覧ください。<br>
+    空き状況・インターネット予約：<a href="https://www.tsuhisai-ars.jp/guide/vacant/" target="_blank" rel="noopener">https://www.tsuhisai-ars.jp/guide/vacant/</a></p>
+    <h3>困ったときは</h3>
+    <p>1階サービスセンター　TEL <a href="tel:0592534161">059-253-4161</a>（8:30〜22:00／火曜休館）</p>
+  </section>
+</div>
+<script>
+(function(){
+  const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const d = s => { const [y,m,dd] = s.split("-").map(Number); return new Date(y, m-1, dd); };
+  let next = null;
+  document.querySelectorAll("#days-tbl tr[data-d]").forEach(tr => {
+    const t = d(tr.dataset.d);
+    if(t < today) tr.classList.add("past");
+    else if(!next){ next = tr; tr.classList.add("next"); }
+  });
+  const box = document.getElementById("nextBox");
+  if(next){
+    const c = next.children, isToday = d(next.dataset.d).getTime() === today.getTime();
+    box.innerHTML = `<b>${isToday ? "今日は自主練習日です" : "次の自主練習日"}</b>：${c[0].textContent}　18:00〜21:00<br>使える部屋：${c[2].textContent}`;
+  } else {
+    box.innerHTML = "<b>12月の自主練習日は終わりました。</b>1月以降の日程はオープンチャットでお知らせします。";
+  }
+})();
+</script>
+</body>
+</html>
