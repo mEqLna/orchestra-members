@@ -7,12 +7,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
-<meta name="theme-color" content="#2b5d8a">
+<meta name="theme-color" content="#3d4551">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="スーパーブラス">
 <style>
-  :root { --bg:#f6f4ef; --card:#fff; --ink:#222; --sub:#666; --accent:#2b5d8a; --line:#e2ded4; --warn:#c0392b; }
+  :root { --bg:#f4f5f8; --card:#fff; --ink:#222; --sub:#666; --accent:#2c74c4; --line:#e0e3ea; --warn:#c0392b; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; background:var(--bg); color:var(--ink); line-height:1.7; }
   .wrap { max-width:960px; margin:0 auto; padding:16px; }
@@ -43,7 +43,7 @@
   .filters { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 12px; }
   .chip { border:1px solid var(--line); border-radius:999px; padding:3px 12px; font-size:.85rem; background:#fff; cursor:pointer; color:var(--ink); }
   .chip.on { background:var(--accent); color:#fff; border-color:var(--accent); }
-  .post { border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin-bottom:10px; background:#fdfcf9; }
+  .post { border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin-bottom:10px; background:#fafbfd; }
   .post.new { border-color:#e8a33d; }
   .post .meta { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; font-size:.8rem; color:var(--sub); }
   .post h3 { margin:4px 0 6px; font-size:1.02rem; }
@@ -51,7 +51,7 @@
   .post .foot { display:flex; justify-content:flex-end; gap:6px; margin-top:6px; align-items:center; flex-wrap:wrap; }
   .post .foot input { width:9em; padding:4px 8px; font-size:.85rem; }
   .cat { font-size:.72rem; font-weight:700; padding:1px 8px; border-radius:999px; border:1px solid; white-space:nowrap; }
-  .c-お知らせ { color:#2b5d8a; background:#eaf2f9; border-color:#9bb9d3; }
+  .c-お知らせ { color:#2c74c4; background:#eaf2f9; border-color:#9bb9d3; }
   .c-呼びかけ・募集 { color:#287a3e; background:#eaf6ed; border-color:#9fcfab; }
   .c-質問 { color:#b5591a; background:#fdf1e7; border-color:#f0c29e; }
   .c-その他 { color:#666; background:#f3f3f3; border-color:#ccc; }
@@ -204,6 +204,6 @@ callApi().then(j => {
   try { const w = localStorage.getItem("board_who"); if(w && !$("who").value) $("who").value = w; } catch(e){}
 }).catch(e => { $("list").innerHTML = `<p class="empty">読み込めませんでした：${esc(e.message)}</p>`; });
 </script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

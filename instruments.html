@@ -7,12 +7,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
-<meta name="theme-color" content="#2b5d8a">
+<meta name="theme-color" content="#3d4551">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="スーパーブラス">
 <style>
-  :root { --bg:#f6f4ef; --card:#fff; --ink:#222; --sub:#666; --accent:#2b5d8a; --line:#e2ded4; --warn:#c0392b; }
+  :root { --bg:#f4f5f8; --card:#fff; --ink:#222; --sub:#666; --accent:#2c74c4; --line:#e0e3ea; --warn:#c0392b; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
   .wrap { max-width:1200px; margin:0 auto; padding:16px; }
@@ -51,12 +51,12 @@
   .tbl-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:8px; }
   table { border-collapse:collapse; width:100%; min-width:980px; font-size:.86rem; background:#fff; }
   th, td { border-bottom:1px solid var(--line); padding:6px 8px; vertical-align:top; text-align:left; }
-  thead th { position:sticky; top:0; background:#f0ede4; font-size:.8rem; white-space:nowrap; z-index:1; }
+  thead th { position:sticky; top:0; background:#eceff4; font-size:.8rem; white-space:nowrap; z-index:1; }
   th.m, td.m { text-align:center; width:34px; padding:6px 2px; }
   td.inst { font-weight:700; white-space:nowrap; position:sticky; left:0; background:#fff; z-index:0; }
   thead th.inst { position:sticky; left:0; z-index:2; }
-  tr.cat td { background:#faf8f3; color:var(--sub); font-weight:700; font-size:.8rem; letter-spacing:.03em; }
-  tr.cat td.inst { background:#faf8f3; }
+  tr.cat td { background:#f7f8fb; color:var(--sub); font-weight:700; font-size:.8rem; letter-spacing:.03em; }
+  tr.cat td.inst { background:#f7f8fb; }
   .dot { display:inline-block; min-width:22px; height:22px; line-height:22px; border-radius:5px; background:var(--accent); color:#fff; font-size:.72rem; font-weight:700; }
   .dot.zero { background:#fff; color:var(--warn); border:1.5px solid var(--warn); line-height:19px; }
   .dot.plain { background:#8aa7c2; }
@@ -66,7 +66,7 @@
   .s-奏者持参 { color:#3f6b78; background:#ecf5f7; border-color:#a9cbd4; }
   .s-会館所有 { color:#5a4a8a; background:#f1eefa; border-color:#c4b8e6; }
   .s-調整中 { color:#b5591a; background:#fdf1e7; border-color:#f0c29e; }
-  .s-予定 { color:#2b5d8a; background:#eaf2f9; border-color:#9bb9d3; }
+  .s-予定 { color:#2c74c4; background:#eaf2f9; border-color:#9bb9d3; }
   .s-借用中 { color:#287a3e; background:#eaf6ed; border-color:#9fcfab; }
   .s-確定 { color:#fff; background:#287a3e; border-color:#287a3e; }
   .s-不要の可能性 { color:#777; background:#f3f3f3; border-color:#ccc; }
@@ -302,6 +302,6 @@ callApi().then(j => {
   $("loadMsg").textContent = "曲の欄：数字＝参加登録の人数（その曲にその楽器で登録）／●＝必要（打楽器など、登録と結びつけていない楽器）／–＝使わない。";
 }).catch(e => { $("loadMsg").textContent = "読み込めませんでした：" + e.message; });
 </script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

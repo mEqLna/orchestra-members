@@ -8,12 +8,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
-<meta name="theme-color" content="#2b5d8a">
+<meta name="theme-color" content="#3d4551">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="スーパーブラス">
 <style>
-  :root { --bg:#f6f4ef; --card:#fff; --ink:#222; --sub:#666; --accent:#2b5d8a; --line:#e2ded4; }
+  :root { --bg:#f4f5f8; --card:#fff; --ink:#222; --sub:#666; --accent:#2c74c4; --line:#e0e3ea; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
   .wrap { max-width:960px; margin:0 auto; padding:16px; }
@@ -35,7 +35,7 @@
   .grp-title { font-weight:700; margin:18px 0 8px; color:var(--sub); font-size:.85rem; letter-spacing:.03em; }
   .grp-title:first-child { margin-top:0; }
   .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; }
-  .mcard { border:1px solid var(--line); border-radius:8px; padding:10px 12px; background:#fdfcf9; }
+  .mcard { border:1px solid var(--line); border-radius:8px; padding:10px 12px; background:#fafbfd; }
   .mcard .inst { color:var(--sub); font-size:.78rem; }
   .mcard .nm { font-size:1.05rem; font-weight:700; margin:2px 0 0; }
   .mcard details { margin-top:6px; }
@@ -58,7 +58,7 @@
   .t-new   { color:#b5591a; border-color:#f0c29e; background:#fdf1e7; }
   .t-ens   { color:#8a6d00; border-color:#ead38a; background:#fdf8e3; }
   .t-exp   { color:#6b5a1e; border-color:#d9cb8f; background:#f8f4e1; }
-  .t-want  { color:#2b5d8a; border-color:#9bb9d3; background:#eaf2f9; }
+  .t-want  { color:#2c74c4; border-color:#9bb9d3; background:#eaf2f9; }
   .t-give  { color:#287a3e; border-color:#9fcfab; background:#eaf6ed; }
   .t-share { color:#7a4a9a; border-color:#c9add9; background:#f4edf9; }
   .t-talk  { color:#a83c6b; border-color:#e5a9c3; background:#fcedf3; }
@@ -380,6 +380,6 @@ function render(){
   } catch(e){ setMsg("読み込めませんでした：" + e.message); }
 })();
 </script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
