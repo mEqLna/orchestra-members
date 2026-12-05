@@ -296,7 +296,7 @@ function buildSummary_(ss) {
 // 「楽器手配」シート：A ID B区分 C楽器 D使う曲（M1,M2…） E参加登録の楽器名 F状況 G手配先 H担当・仲介 I備考 J更新日時
 const ARRANGE = '楽器手配';
 const ARRANGE_CATS = ['木管楽器', '金管楽器', '弦・鍵盤・その他', '打楽器'];
-const ARRANGE_STATUS = ['未確認', '奏者持参', '調整中', '予定', '借用中', '確定', '不要の可能性', '不要'];
+const ARRANGE_STATUS = ['未確認', '奏者持参', '会館所有', '調整中', '予定', '借用中', '確定', '不要の可能性', '不要'];
 
 function arrangeSheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
