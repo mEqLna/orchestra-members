@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>オリエンテーション資料</title>
+<style>
+  :root { --bg:#f6f4ef; --card:#fff; --ink:#222; --sub:#666; --accent:#2b5d8a; --line:#e2ded4; --warn:#c0392b; --soft:#eaf2f9; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; scroll-padding-top:12px; }
+  body { margin:0; font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; background:var(--bg); color:var(--ink); line-height:1.75; }
+  .wrap { max-width:960px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.4rem; margin:8px 0 4px; }
+  h2 { font-size:1.15rem; margin:0 0 10px; display:flex; align-items:center; gap:10px; }
+  h2 .no { display:inline-flex; align-items:center; justify-content:center; min-width:30px; height:30px; border-radius:50%; background:var(--accent); color:#fff; font-size:.85rem; }
+  h3 { font-size:.98rem; margin:16px 0 6px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:16px; }
+  .lead { font-weight:700; color:var(--accent); margin:0 0 10px; }
+  .intro { color:var(--sub); font-size:.92rem; margin:0 0 14px; }
+  .nav { display:flex; gap:6px; margin:4px 0 14px; flex-wrap:wrap; }
+  .nav a { padding:6px 14px; border:1px solid var(--line); border-radius:999px; background:var(--card); color:var(--accent); text-decoration:none; font-size:.88rem; }
+  .nav a.cur { background:var(--accent); color:#fff; border-color:var(--accent); }
+  a { color:var(--accent); word-break:break-all; }
+  p { margin:6px 0; }
+  ul, ol { margin:6px 0; padding-left:1.4em; }
+  li { margin:2px 0; }
+  .note { color:var(--sub); font-size:.85rem; }
+  .warn { color:var(--warn); font-weight:700; }
+  .box { background:var(--soft); border-radius:8px; padding:10px 14px; margin:10px 0; }
+  .box.alert { background:#fdf1e7; }
+  .tbl { overflow-x:auto; margin:8px 0; }
+  table { border-collapse:collapse; width:100%; font-size:.9rem; background:#fff; }
+  th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th { background:#f0ede4; font-weight:700; white-space:nowrap; }
+  td.nw { white-space:nowrap; }
+  tr.hl td { background:#fdf8e3; }
+  .toc { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:4px 12px; margin:0; padding:0; list-style:none; }
+  .toc a { text-decoration:none; display:flex; gap:8px; padding:3px 0; }
+  .toc b { color:var(--sub); min-width:1.6em; text-align:right; }
+  .steps { counter-reset:s; list-style:none; padding:0; }
+  .steps li { counter-increment:s; position:relative; padding-left:2em; margin:6px 0; }
+  .steps li::before { content:counter(s); position:absolute; left:0; top:.15em; width:1.5em; height:1.5em; border-radius:50%; background:var(--accent); color:#fff; font-size:.78rem; display:flex; align-items:center; justify-content:center; }
+  .check li { list-style:"□ "; }
+  .cols2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
+  .rule { border-left:4px solid var(--accent); padding:2px 0 2px 12px; margin:12px 0; }
+  .rule h3 { margin-top:0; }
+  figure { margin:10px 0; }
+  figure img { width:100%; height:auto; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  figcaption { font-size:.82rem; color:var(--sub); margin-top:4px; }
+  .faq dt { font-weight:700; margin-top:12px; }
+  .faq dt::before { content:"Q. "; color:var(--accent); }
+  .faq dd { margin:4px 0 0 1.4em; }
+  .top { display:inline-block; margin-top:8px; font-size:.8rem; text-decoration:none; }
+  .badge { display:inline-block; font-size:.72rem; font-weight:700; padding:0 8px; border-radius:999px; background:var(--warn); color:#fff; vertical-align:middle; }
+  @media (max-width:680px){ .wrap { padding:12px; } .card { padding:14px; } h1 { font-size:1.2rem; } table { font-size:.84rem; } }
+</style>
+</head>
+<body>
+<div class="wrap" id="top">
+  <nav class="nav"><a href="./">参加登録・集計</a><a href="profile.html">メンバー紹介</a><a href="instruments.html">楽器手配</a><a href="guide.html" class="cur">オリエンテーション資料</a></nav>
+  <h1>アルス・スーパーブラス 第2回定期演奏会 オリエンテーション資料</h1>
+  <p class="intro">2026年12月2日（水）のオリエンテーションで配布した資料の内容です。本番（2027年3月6日）までの練習・施設利用・連絡方法をまとめています。困ったときに見返してください。</p>
+
+  <div class="card">
+    <p class="lead">ようこそ、アルス・スーパーブラスへ</p>
+    <p>入場時にお渡ししたメンバーパス（名札）は、裏面が自主練習日の利用許可書になっています。練習・施設利用のときは毎回お持ちください。</p>
+    <p>スーパーブラスは、楽しく集まる「場所」としての吹奏楽団です。主役は参加される皆さんで、演奏技術を問わず全員が舞台に立つことを目指します。</p>
+    <h3>目次</h3>
+    <ul class="toc">
+      <li><a href="#s2"><b>2</b>指揮者・パートリーダー紹介</a></li>
+      <li><a href="#s3"><b>3</b>オープンチャットの通知をオンに</a></li>
+      <li><a href="#s4"><b>4</b>練習スケジュール</a></li>
+      <li><a href="#s5"><b>5</b>合奏練習に参加するとき</a></li>
+      <li><a href="#s6"><b>6</b>メンバーの心得</a></li>
+      <li><a href="#s7"><b>7</b>自主練習日の日程と使い方</a></li>
+      <li><a href="#s8"><b>8</b>自主練習日以外に練習したいとき</a></li>
+      <li><a href="#s9"><b>9</b>楽譜・演奏曲目・参加登録・衣装</a></li>
+      <li><a href="#s10"><b>10</b>公演・チケット・前日準備</a></li>
+      <li><a href="#s11"><b>11</b>本番当日</a></li>
+      <li><a href="#s12"><b>12</b>ポスターボランティア／団員割引</a></li>
+      <li><a href="#s13"><b>13</b>団員無料：大阪交響楽団 木管クリニック</a></li>
+      <li><a href="#s14"><b>14</b>活動の流れ（定期演奏会と巡回公演）</a></li>
+      <li><a href="#s15"><b>15</b>舞台平面図</a></li>
+      <li><a href="#s16"><b>16</b>1階フロアマップ</a></li>
+      <li><a href="#s17"><b>17</b>よくあるご質問／お問い合わせ</a></li>
+    </ul>
+    <details style="margin-top:12px">
+      <summary class="note" style="cursor:pointer">オリエンテーション当日（12/2）の流れ</summary>
+      <ol>
+        <li>事務局からの連絡（この資料の説明）</li>
+        <li>パートリーダー紹介</li>
+        <li>パート内ミーティング</li>
+        <li>各参加者の演奏曲決め（パートリーダーが総合的に判断して決定します）</li>
+        <li>パートリーダーの判断で解散</li>
+        <li>質問部屋（アトリエ）：新規メンバーの疑問に、1期メンバーが答えます。</li>
+      </ol>
+    </details>
+  </div>
+
+  <section class="card" id="s2">
+    <h2><span class="no">2</span>指揮者・パートリーダー紹介</h2>
+    <p class="lead">練習・乗り番・欠席連絡など、パートのことはまずパートリーダー・サブリーダーにご相談ください。</p>
+    <h3>指揮　脇岡 総一（わきおか そういち）／津市久居アルスプラザ館長</h3>
+    <details>
+      <summary style="cursor:pointer;color:var(--accent)">プロフィールを見る</summary>
+      <p>東京芸術大学音楽学部卒業。その間、1969年日本音楽コンクール入選、安宅賞受賞、民音室内楽コンクール入選。その後東京都交響楽団首席オーボエ奏者をつとめる。文化庁海外派遣研修生として西ドイツ／ハンブルクに留学。キングレコードより「メトロポリス木管五重奏団」発売。武満徹主催の「ミュージック・トゥデイ」等を始めとする数多くの演奏会に出演。日本の第一線のプレーヤーを集めた「アウロス チェンバー アンサンブル」を主宰して日本各地での演奏会、放送などを行う。ウィーン・トリオ、イングリッシュチェンバーオーケストラ、シカゴプロムジカ、スーパーワールドオーケストラ等、海外の演奏家との共演も数多く、日本を代表するオーボエ奏者として活躍する。日本音楽コンクール等多くのコンクールの審査員もつとめている。東京都交響楽団退団後、高知大学教育学部教授、茨城大学教育学部特任教授を歴任。2018年北九州ソレイユホール館長、2020年4月より津市久居アルスプラザ館長を務める。</p>
+      <p>その間、指揮者として「高知ジュニアオーケストラ」「高知大学ウィンドオーケストラ」などの育成に努め、「ジョイフルコンサートシリーズコーチ」や「パイプオルガンコンサート」「グランソレイユコーラスフェスティバル」「北九州グランフィル管弦楽団」「大阪交響楽団」など指揮者としての活動の幅を広げている。指揮者、またオーボエ奏者として地域の音楽文化の発展に貢献する。現在、平成音楽大学客員教授、高知大学名誉教授、津市久居アルスプラザ館長。</p>
+    </details>
+    <h3>パートリーダー・サブリーダー</h3>
+    <div class="tbl"><table>
+      <tr><th>パート</th><th>パートリーダー</th><th>サブリーダー</th></tr>
+      <tr><td>フルート</td><td>高野谷さん</td><td>堀口さん</td></tr>
+      <tr><td>ダブルリード（オーボエ・ファゴット）</td><td>田中さん</td><td>―</td></tr>
+      <tr><td>クラリネット</td><td>竹内さん</td><td>小林さん</td></tr>
+      <tr><td>サックス</td><td>岩崎さん</td><td>中川さん</td></tr>
+      <tr><td>トランペット</td><td>前田さん</td><td>青木さん</td></tr>
+      <tr><td>ホルン</td><td>小原さん</td><td>坂本さん</td></tr>
+      <tr><td>トロンボーン</td><td>辻さん</td><td>小津さん</td></tr>
+      <tr><td>ユーフォニアム</td><td>中川さん</td><td>脇海道さん</td></tr>
+      <tr><td>低音パート（チューバ・コントラバス）</td><td>中森さん</td><td>荒井さん</td></tr>
+      <tr><td>打楽器</td><td>岩崎さん</td><td>山脇さん</td></tr>
+    </table></div>
+    <a class="top" href="#top">↑ 目次へ</a>
+  </section>
+
+  <section class="card" id="s3">
+    <h2><span class="no">3</span>オープンチャットの通知を「オン」に</h2>
+    <p class="lead">今後の連絡は、すべてパート別のLINEオープンチャットで行います。通知を「オン」に設定してください。</p>
+    <div class="box alert"><b>参加しただけでは、通知は届きません</b><br>オープンチャットは、通知の初期設定が「オフ」になっています。大切な連絡を見落とさないよう、必ず設定を変更してください。</div>
+    <h3>オープンチャットへの参加はこちら</h3>
+    <p>まだ参加していない方・別の端末で参加したい方は、担当パートのオープンチャットに参加してください。<br><a href="https://meqlna.github.io/superbrass-openchat/" target="_blank" rel="noopener">https://meqlna.github.io/superbrass-openchat/</a></p>
+    <h3>設定のしかた</h3>
+    <ol class="steps">
+      <li>パートのオープンチャットのトーク画面を開く</li>
+      <li>右上のメニュー（≡）をタップ</li>
+      <li>「通知オフ」をタップして、「通知オン」に切り替える</li>
+    </ol>
+    <h3>それでも通知が来ないときは</h3>
+    <ul class="check">
+      <li>LINEアプリ：ホーム → 設定（歯車）→ 通知 がオンになっているか</li>
+      <li>スマートフォンの設定：LINEアプリの通知が許可されているか</li>
+    </ul>
+    <h3>オープンチャットで行う連絡</h3>
+    <div class="tbl"><table>
+      <tr><th>内容</th><th>だれから・だれへ</th></tr>
+      <tr><td>乗り番・降り番、自主練習のとりまとめ</td><td>パートリーダー → パートのメンバー</td></tr>
+      <tr><td>練習の欠席・遅刻</td><td>ご本人 → パートリーダー</td></tr>
+      <tr><td>楽譜の追加が必要なとき</td><td>ご本人 → パートリーダー</td></tr>
+      <tr><td>お知らせ・日程変更</td><td>事務局 → 全員</td></tr>
+    </table></div>
+    <p class="note">乗り番などはご希望に添えない場合もあります。プロジェクトを円滑に進めるため、パートリーダーの決定を尊重してください。</p>
+    <a class="top" href="#top">↑ 目次へ</a>
+  </section>
+
+  <section class="card" id="s4">
+    <h2><span class="no">4</span>練習スケジュール</h2>
+    <p class="lead">指揮者練習は全10回、すべて19:00〜21:00・ときの風ホール（18:15から入場・音出し可）。前日リハーサルと本番は参加必須です。</p>
+    <div class="tbl"><table id="sched">
+      <tr><th>回</th><th>日付</th><th>時間</th><th>内容</th></tr>
+      <tr data-d="2026-12-09"><td>―</td><td class="nw">2026年12月9日（水）</td><td>―</td><td>指揮者練習なし（自主練習日）</td></tr>
+      <tr data-d="2026-12-16"><td>1</td><td class="nw">2026年12月16日（水）</td><td class="nw">19:00〜21:00</td><td>指揮者練習</td></tr>
+      <tr data-d="2026-12-23"><td>2</td><td class="nw">2026年12月23日（水）</td><td class="nw">19:00〜21:00</td><td>指揮者練習</td></tr>
+      <tr data-d="2027-01-13"><td>3</td><td class="nw">2027年1月13日（水）</td><td class="nw">19:00〜21:00</td><td>指揮者練習</td></tr>
+      <tr data-d="2027-01-20"><td>4</td><td class="nw">2027年1月20日（水）</td><td class="nw">19:00〜21:00</td><td>指揮者練習</td></tr>
+      <tr data-d="2027-01-27"><td>5</td><td class="nw">2027年1月27日（水）</td><td class="nw">19:00〜21:00</td><td>指揮者練習</td></tr>
+      <tr data-d="2027-02-03"><td>6</td><td class="nw">2027年2月3日（水）</td><td class="nw">19:00〜21:00</td><td>指揮者練習</td></tr>
+      <tr data-d="2027-02-10"><td>7</td><td class="nw">2027年2月10日（水）</td><td class="nw">19:00〜21:00</td><td>指揮者練習</td></tr>
+      <tr data-d="2027-02-17"><td>8</td><td class="nw">2027年2月17日（水）</td><td class="nw">19:00〜21:00</td><td>指揮者練習</td></tr>
+      <tr data-d="2027-02-28"><td>9</td><td class="nw">2027年2月28日（日）</td><td class="nw">19:00〜21:00</td><td>指揮者練習（追加回）</td></tr>
+      <tr data-d="2027-03-03"><td>10</td><td class="nw">2027年3月3日（水）</td><td class="nw">19:00〜21:00</td><td>指揮者練習</td></tr>
+      <tr data-d="2027-03-05"><td>―</td><td class="nw">2027年3月5日（金）</td><td class="nw">19:00〜21:00</td><td>前日リハーサル（参加必須）</td></tr>
+      <tr data-d="2027-03-06"><td>―</td><td class="nw">2027年3月6日（土）</td><td class="nw">10:25ホール集合</td><td>第2回定期演奏会 本番（参加必須）</td></tr>
+    </table></div>
+    <p class="note" id="nextNote"></p>
+    <ul class="note">
+      <li>各日の練習予定曲は、決定次第メール等にて通知します。</li>
+      <li>イスや譜面台、打楽器の設営と撤収などにご協力をお願いします。</li>
+      <li>合奏練習時は名札（メンバーパス）を着用してください。</li>
+      <li>都合により日程・会場を変更する場合があります。変更はオープンチャットでお知らせします。</li>
+      <li>自主練習日（予約なし・無料で使える日）は<a href="#s7">7</a>をご覧ください。</li>
+    </ul>
+    <div class="box"><b>合奏練習日も、楽屋を練習室として使えます</b><br>楽屋1〜4のみ 18:00〜21:00。アートスペースは、当日空いている場合のみご利用いただけます（事務局にお尋ねください）。<br>鍵の貸し出しは5分前（17:55）からです。メンバーパスの裏面を窓口にてご提示ください。詳しくは<a href="#s7">7「自主練習日の日程と使い方」</a>をご覧ください。</div>
+    <a class="top" href="#top">↑ 目次へ</a>
+  </section>
+
+  <section class="card" id="s5">
+    <h2><span class="no">5</span>合奏練習に参加するとき</h2>
+    <p class="lead">18:15から入場・音出しができます。欠席・遅刻は、オープンチャットでパートリーダーへご連絡ください。</p>
+    <h3>当日の流れ</h3>
+    <div class="tbl"><table>
+      <tr><th>時刻</th><th>内容</th></tr>
+      <tr><td class="nw">18:15</td><td>入場・音出し開始（ときの風ホール）</td></tr>
+      <tr><td class="nw">19:00</td><td>指揮者練習 開始</td></tr>
+      <tr><td class="nw">21:00</td><td>練習終了。楽器は必ずお持ち帰りください</td></tr>
+    </table></div>
+    <p class="note">合奏練習日は、楽屋1〜4を18:00〜21:00に練習室として使えます（鍵の貸し出しは17:55から）。</p>
+    <h3>練習日のお願い</h3>
+    <ul>
+      <li>楽器ケースなど、貴重品以外の荷物は客席に置いてかまいません（貴重品は各自で管理）。</li>
+      <li>イス・譜面台・打楽器出しのお手伝いをお願いします。</li>
+      <li class="warn">★ティンパニ運搬時はフープ（縁）・ヘッドを掴まず、側面の垂直フレームを掴むようにお願いします。</li>
+    </ul>
+    <h3>持ち物</h3>
+    <ul class="check">
+      <li>メンバーパス（名札）※練習中は着用してください（メンバーパスは月毎に更新・配布します）</li>
+      <li>楽器（ご自身の責任で管理してください）</li>
+      <li>楽譜・鉛筆</li>
+      <li>譜面台（任意）…当館で用意しますが共用です。ご自分のものを使いたい方はお持ちください</li>
+    </ul>
+    <h3>知っておいてほしいこと</h3>
+    <div class="tbl"><table>
+      <tr><th>楽器の保管</th><td>会館での保管はできません（打楽器を除く）。</td></tr>
+      <tr><th>駐車場</th><td>無料駐車場をご利用いただけます。</td></tr>
+      <tr><th>ご家族の同伴</th><td>安全上問題のない範囲で、年齢や特性を問わずお連れいただけます。安全には十分ご注意ください。</td></tr>
+      <tr><th>欠席</th><td>やむを得ない欠席は、気にしすぎなくて大丈夫です。支障のない範囲で自主練習にもご参加ください。</td></tr>
+      <tr><th>写真・動画</th><td>事務局が練習・公演の様子を撮影し、SNS・チラシ・ウェブサイトなどの広報に使わせていただきます。</td></tr>
+    </table></div>
+    <div class="box alert"><b>警報などで中止する場合</b><br>開始時刻（公演日は集合時刻）の2時間前までに、全員にメールでお知らせします（迷惑メール設定をご確認ください）。</div>
+    <a class="top" href="#top">↑ 目次へ</a>
+  </section>
+
+  <section class="card" id="s6">
+    <h2><span class="no">6</span>メンバーの心得</h2>
+    <p class="lead">みんなが気持ちよく音楽を楽しむために、大切にしたいことをまとめました。</p>
+    <div class="rule"><h3>1. お互いを尊重し、対等な仲間として</h3>
+      <p>年齢や経験、演奏技術、楽器、役職（パートリーダーなど）、これまでの所属団体等にかかわらず、全員が対等な仲間です。誇示せず、お互いを尊重して接しましょう。</p>
+      <p>音楽への向き合い方や目標は人それぞれです。上達を目指す人も、仲間との時間を楽しみたい人も、日常から離れた時間を持ちたい方も、全員を大切にします。</p>
+      <p>「上手い・下手」で人を判断しません。演奏技術の違いを理由に、優劣をつけないようにしましょう。</p></div>
+    <div class="rule"><h3>2. 安心して音を出せる場所に</h3>
+      <p>音を外す、間違える、思うように吹けない、ということは誰にでもあります。睨む、嫌な顔をする、ため息をつく、小言を言う、笑うなど、相手を萎縮させることはやめましょう。</p>
+      <p>「間違えたらどうしよう」と周りを気にして演奏できなくなることがないよう、互いに支え合い、誰もが安心して音楽を楽しめる雰囲気をつくりましょう。</p>
+      <p>意見やアドバイスは、相手の気持ちを考えて、押しつけにならないように伝えましょう。</p></div>
+    <div class="rule"><h3>3. 人間関係のマナー</h3>
+      <p>陰口や悪口は禁止とします（ほかの団員の演奏、性格、年齢、経験、プライベートなど）。</p>
+      <p>プライバシーを尊重します。必要以上に人のことを聞いたり詮索したりせず、聞かれても言いたくないことは無理に答えなくて大丈夫です。</p>
+      <p>個人的な好き嫌いや人間関係を、合奏中の態度や団員への接し方に持ち込まないようにしましょう。</p>
+      <p>金銭や物品の貸し借りは、トラブル防止のため原則としてしません。</p>
+      <p>「おはよう」「お疲れさま」「ありがとう」など、基本的な挨拶や感謝の言葉を大切にしましょう。</p>
+      <p>練習に同伴するメンバーのご家族が、声を上げることがあります。温かい目で見守ってください。</p></div>
+    <div class="rule"><h3>4. 練習・合奏でのお願い</h3>
+      <p><b>予習：</b>合奏が初見にならないよう、できるだけ譜読みや指さらいなどの個人練習をしてから合奏にのぞみましょう。</p>
+      <p><b>集中：</b>合奏中の私語は必要最小限に。ほかのパートへの指示が出ている時間も合奏の一部です。自分のパート以外への指示にも耳を傾け、指揮者が目指す音楽や曲全体の流れを理解しながら演奏しましょう。</p>
+      <p><b>周りを聴く：</b>自分の音だけでなく周りの音にも耳を傾けましょう。同じフレーズを吹いている人を確認しておくのもおすすめです（スコアが共有されたら事前に確認）。</p>
+      <p><b>楽譜にメモ：</b>わからない音楽用語は調べて、合奏で指示されたことも楽譜にメモしておきましょう。</p>
+      <p><b>個人練習のコツ：</b>メトロノームでリズムを正確に、チューナーで音程を正しく。自分の癖を知り、流れで吹くだけでなくフレーズごとに確認しながら練習しましょう（方法は楽器によって違います）。</p>
+      <p><b>出入り：</b>遅れて参加するときや途中で抜けるときは、音が止まったタイミングで出入りしましょう。</p></div>
+    <div class="rule"><h3>5. 欠席・遅刻と参加</h3>
+      <p>合奏練習にはできるだけ参加しましょう。</p>
+      <p>欠席・遅刻・早退は、パートのオープンチャットで連絡してください。</p>
+      <p>それぞれに仕事や家庭の事情があります。欠席や遅刻の理由を周りが聞いたり、責めたりしないようにしましょう。</p></div>
+    <div class="rule"><h3>6. 準備・片付けと助け合い</h3>
+      <p>椅子のセッティング、打楽器の倉庫とホールの間の運搬など、準備と片付けには全員で積極的に参加しましょう。</p>
+      <p class="warn">★ティンパニ運搬時はフープ（縁）・ヘッドを掴まず、側面の垂直フレームを掴むようにお願いします。</p>
+      <p>早く来て練習したい気持ちはわかりますが、椅子出しなどの合奏の準備は自分たちで行います。進んでやりましょう。</p>
+      <p>楽譜、楽器、演奏方法、合奏中のわからないことなどで困っている団員がいれば、できる範囲で助けましょう。</p>
+      <p>自分が困ったときは、ひとりで抱え込まず周りに伝えましょう。なんとかなります。</p>
+      <p>合奏前のチューニングや、指揮者の指示へのはっきりした受け答えも大切にしましょう。</p></div>
+    <div class="rule"><h3>7. 参加にあたってのお約束</h3>
+      <ol>
+        <li>練習・本番風景をインターネット・SNS等に発信する場合、予め被写体の許可を得てから発信してください。</li>
+        <li>他の参加者への迷惑行為、誹謗中傷、勧誘行為、ハラスメント行為その他講座運営の妨げとなる行為が認められた場合は、主催者の判断により参加をお断りすることがあります。</li>
+        <li>参加者同士の交流は各自の責任において行ってください。参加者間で発生したトラブル、事故、金銭の貸借、物品の売買、契約、宗教・政治活動その他これらに類する行為について、主催者は一切の責任を負いません。</li>
+        <li>貴重品の管理は各自で行ってください。盗難、紛失、破損等について主催者は責任を負いかねます。</li>
+        <li>練習時間外の指揮者への連絡はご遠慮ください。また、個別のご質問への回答や個別指導は原則として行っておりません。ご理解とご協力をお願いいたします。必要な場合は事務局までお問い合わせください。</li>
+      </ol></div>
+    <a class="top" href="#top">↑ 目次へ</a>
+  </section>
+
+  <section class="card" id="s7">
+    <h2><span class="no">7</span>自主練習日の日程と使い方</h2>
+    <p class="lead">自主練習日は、団員なら予約なし・無料で、指定の部屋を18:00〜21:00に使えます。</p>
+    <p>鍵の貸し出しは、5分前（17:55）からです。パート内で声をかけ合ってご活用ください。お部屋の利用は、1名からでも構いません。ただし、本コンサートの演奏練習のみ可能とします。</p>
+    <div class="box"><b>利用許可書は「メンバーパス（名札）」の裏面にあります</b><br>メンバーパスの裏面に、自主練習日の利用許可書を印刷しています。施設を使うときは、メンバーパスの裏面を窓口でご提示ください。メンバーパスは月替りです。<br>利用方法の詳細：<a href="https://meqlna.github.io/superbrass-openchat/shinsei-202612/" target="_blank" rel="noopener">https://meqlna.github.io/superbrass-openchat/shinsei-202612/</a>（ページ下部）</div>
+    <div class="cols2">
+      <div><h3>使うとき</h3><ol class="steps">
+        <li>1階サービスセンターで、メンバーパス（名札）の裏面の利用許可書を提示する</li>
+        <li>鍵貸出簿に、お名前・貸出時刻・パート・部屋名を記入する</li>
+        <li>スタッフから、鍵・利用報告書・ミニホワイトボードを受け取る</li></ol></div>
+      <div><h3>返すとき</h3><ol class="steps">
+        <li>部屋を使う前の状態に戻す（椅子・譜面台の配置、ゴミの持ち帰り、消灯）</li>
+        <li>サービスセンターで鍵とミニホワイトボードを返し、利用報告書を記入して提出する</li>
+        <li>鍵貸出簿に、返却者名と時刻を記入する</li></ol></div>
+    </div>
+    <h3>ミニホワイトボードの使い方</h3>
+    <p>次の3つを書いて、使う部屋のドアに貼ってください。返すときは、鍵と一緒にサービスセンターへ。</p>
+    <p>①使用しているパート名　②他のパートのメンバーも入って使ってよいか　③書いた人の名前</p>
+    <p class="note">利用報告書は、最初に鍵を借りた人が受け取り、最後に部屋を出て鍵を返す人が記入して提出します。</p>
+    <h3>12月の自主練習日（18:00〜21:00）</h3>
+    <p class="note">◎＝ときの風ホール、楽屋1〜4、アートスペース、楽屋5・6　○＝ときの風ホール、楽屋1〜4<br>1月以降の日程はオープンチャットでお知らせします。</p>
+    <div class="tbl"><table id="selfp">
+      <tr><th>日付</th><th>部屋</th><th>日付</th><th>部屋</th></tr>
+      <tr><td data-d="2026-12-03">12月3日（木）</td><td>◎</td><td data-d="2026-12-13">12月13日（日）</td><td>◎</td></tr>
+      <tr><td data-d="2026-12-04">12月4日（金）</td><td>○</td><td data-d="2026-12-17">12月17日（木）</td><td>◎</td></tr>
+      <tr><td data-d="2026-12-05">12月5日（土）</td><td>○</td><td data-d="2026-12-19">12月19日（土）</td><td>○</td></tr>
+      <tr><td data-d="2026-12-06">12月6日（日）</td><td>◎</td><td data-d="2026-12-20">12月20日（日）</td><td>○</td></tr>
+      <tr><td data-d="2026-12-07">12月7日（月）</td><td>◎</td><td data-d="2026-12-21">12月21日（月）</td><td>○</td></tr>
+      <tr><td data-d="2026-12-09">12月9日（水）</td><td>◎</td><td data-d="2026-12-24">12月24日（木）</td><td>◎</td></tr>
+      <tr><td data-d="2026-12-10">12月10日（木）</td><td>◎</td><td data-d="2026-12-28">12月28日（月）</td><td>◎</td></tr>
+    </table></div>
+    <ul class="note">
+      <li>自主練習日は、ときの風ホール・アートスペースの空調（冷暖房）はつきません。楽屋は空調がつきます。</li>
+      <li>エアコンはサービスセンター側で電源を管理します。温度・風量調整等はお部屋のパネルで操作をお願いします。</li>
+      <li>同じ部屋を複数のパートで使うこともあります。</li>
+      <li>メンバーパスの利用許可書は、通常の予約には使えません。</li>
+    </ul>
+    <a class="top" href="#top">↑ 目次へ</a>
+  </section>
+
+  <section class="card" id="s8">
+    <h2><span class="no">8</span>自主練習日以外に練習したいとき</h2>
+    <p class="lead">自主練習日以外は、一般の利用者と同じように部屋を予約できます（有料）。パート練習や少人数の合わせにご活用ください。</p>
+    <h3>練習に使える主な部屋と料金（一般使用）</h3>
+    <div class="tbl"><table>
+      <tr><th>部屋</th><th>料金</th></tr>
+      <tr><td>ミュージックルーム1（定員：5名）</td><td>1時間 400円</td></tr>
+      <tr><td>ミュージックルーム2（定員：5名）</td><td>1時間 300円</td></tr>
+      <tr><td>バンドルーム（定員：5名）</td><td>1時間 400円</td></tr>
+      <tr><td>ピアノルーム（定員：3名）</td><td>1時間 300円</td></tr>
+    </table></div>
+    <p class="note">1時間単位でお貸し出しします。冷暖房を使う場合は、利用料金の10分の3を加算します。</p>
+    <h3>予約の流れ</h3>
+    <ol class="steps">
+      <li><b>空き状況を確認する</b>　「津市久居アルスプラザ予約システム」で、ログインなしで確認できます。</li>
+      <li><b>仮予約する</b>　電話（059-253-4161／8:30〜22:00・火曜休館）、インターネット（24時間。初回のみサービスセンターで利用者登録が必要）、または来館で。</li>
+      <li><b>来館して手続き・支払い</b>　予約した方が代表して、仮予約から2週間以内に、利用許可申請の手続きと利用料金の納付をしてください。利用日が2週間以内の場合は、利用当日の利用開始時刻までです。</li>
+      <li><b>利用当日</b>　利用許可書をサービスセンターに提示して鍵を受け取ります。冷暖房費などは、お帰りの際にお支払いください。</li>
+    </ol>
+    <h3>予約できる時期</h3>
+    <p>ミュージックルームなど：利用する月の6か月前の、最初の開館日から。毎月最初の開館日は抽選会の日です（申込8:30〜9:00、抽選は13:00から）。抽選会の後は先着順で受け付けます。当日もお部屋が空いていれば、予約・利用が可能です。</p>
+    <p>空き状況・インターネット予約：<a href="https://www.tsuhisai-ars.jp/guide/vacant/" target="_blank" rel="noopener">https://www.tsuhisai-ars.jp/guide/vacant/</a><br>
+    施設利用料金（その他の部屋）：<a href="https://www.tsuhisai-ars.jp/guide/price/" target="_blank" rel="noopener">https://www.tsuhisai-ars.jp/guide/price/</a></p>
+    <a class="top" href="#top">↑ 目次へ</a>
+  </section>
+
+  <section class="card" id="s9">
+    <h2><span class="no">9</span>楽譜・演奏曲目・参加登録・衣装</h2>
+    <p class="lead">楽譜はパートリーダーから配布します。追加で楽譜が必要になったときは、パートリーダーにお伝えください。</p>
+    <p>各自の演奏曲は、パート内ミーティングでパートリーダーが決定します。ご希望に添えない場合もあります。参加費・チケットノルマはありません。</p>
+    <div class="cols2">
+      <div><h3>第1部 アルフレッド・リードの世界</h3><ol>
+        <li>A.リード：セカンド・センチュリー</li>
+        <li>A.リード：アルメニアン・ダンス パートI</li>
+        <li>A.リード：アルト・サクソフォーンとバンドのためのバラード</li>
+        <li>A.リード：エル・カミーノ・レアル ―ラテン・ファンタジー</li></ol></div>
+      <div><h3>第2部 ブラスサウンド・フォー・ファミリー</h3><ol>
+        <li>K.J.アルフォード：行進曲「ボギー大佐」</li>
+        <li>J.F.ワーグナー：行進曲「双頭の鷲の旗の下に」</li>
+        <li>小山清茂：吹奏楽のための木挽歌より I. 主題／II. 盆踊り／IV. 終曲</li>
+        <li>ジャパニーズ・グラフィティII 〜坂本九メモリアル〜</li>
+        <li>スタジオジブリ名曲集</li></ol></div>
+    </div>
+    <h3>乗り番・降り番が決まったら</h3>
+    <div class="cols2">
+      <div class="box"><b>① 参加登録（必ず登録）</b> <span class="badge">12/10（木）まで</span><br>お名前・楽器・参加する曲を<a href="./">参加登録ページ</a>に登録してください。登録後も「編集」から修正できます。</div>
+      <div class="box"><b>② 自己紹介（任意）</b><br><a href="profile.html">メンバー紹介ページ</a>で自己紹介も登録できます。メンバー同士の交流にお使いください。</div>
+    </div>
+    <p class="note">参加登録は、基本的に各メンバーにご登録いただきますが、パートによっては、パートリーダーがまとめて登録する場合があります。登録にあたっては、事前に各パートリーダーにご確認ください。</p>
+    <h3>本番の衣装</h3>
+    <p>次のどちらかをご用意ください。</p>
+    <ul>
+      <li>(a) 白ブラウス（七分袖可）、黒スカートまたは黒パンツ（スカート丈は膝より下）</li>
+      <li>(b) 黒系スーツ（ダブル可）、白ワイシャツ、黒蝶ネクタイ</li>
+    </ul>
+    <a class="top" href="#top">↑ 目次へ</a>
+  </section>
+
+  <section class="card" id="s10">
+    <h2><span class="no">10</span>公演・チケット・前日準備</h2>
+    <p class="lead">チケットは12月5日（土）8:30発売。ご家族が鑑賞される場合も、チケットが必要です（3歳未満の膝上鑑賞は不要）。</p>
+    <h3>公演概要</h3>
+    <div class="tbl"><table>
+      <tr><th>催事名</th><td>アルス・スーパーブラス 第2回定期演奏会</td></tr>
+      <tr><th>日時</th><td>2027年3月6日（土）13:30開場／14:00開演</td></tr>
+      <tr><th>会場</th><td>津市久居アルスプラザ ときの風ホール</td></tr>
+      <tr><th>指揮</th><td>脇岡 総一（津市久居アルスプラザ 館長）</td></tr>
+      <tr><th>演奏</th><td>アルス・スーパーブラス</td></tr>
+      <tr><th>チケット</th><td>全席指定 一律1,000円（税込）</td></tr>
+      <tr><th>発売</th><td>12月5日（土）8:30〜 電話（059-253-4161）・オンラインチケットサービス<br>サービスセンター窓口は10:00から</td></tr>
+    </table></div>
+    <h3>前日リハーサル（3月5日・金）<span class="badge">参加必須</span></h3>
+    <div class="tbl"><table>
+      <tr><th>時刻</th><th>内容</th></tr>
+      <tr><td class="nw">18:15</td><td>入場・楽器等設営開始（ときの風ホール）</td></tr>
+      <tr><td class="nw">19:00</td><td>前日リハーサル 開始</td></tr>
+      <tr><td class="nw">21:00</td><td>リハーサル終了</td></tr>
+    </table></div>
+    <div class="box"><b>3月5日（金）14:00〜16:00頃　オーケストラピット設営作業と舞台仕込み</b><br>前日リハーサルに向けて、オーケストラピットの設営作業と舞台仕込みを行います。都合がつく方は、作業のお手伝いをお願いします。<br>オーケストラピットに乗って、奈落と客席の高さのあいだを昇り降りできます。ふだんはまず入れない場所で、めったにない体験です。ぜひご参加ください！お手伝いいただいた方は、作業後にときの風ホールで練習もできます。<br>集合時刻：14:00　集合場所：ときの風ホール　参加できる方は、事務局までご連絡ください。</div>
+    <a class="top" href="#top">↑ 目次へ</a>
+  </section>
+
+  <section class="card" id="s11">
+    <h2><span class="no">11</span>本番当日</h2>
+    <p class="lead">10:25にときの風ホール（舞台）へ集合です。お車は、最奥の西側臨時駐車場にとめてください。</p>
+    <h3>当日の流れ（予定）</h3>
+    <div class="tbl"><table>
+      <tr><th>時刻</th><th>内容</th><th>場所</th><th>備考</th></tr>
+      <tr><td class="nw">9:30</td><td>控室・更衣室に入れます</td><td>各控室</td><td>駐車は最奥の西側臨時駐車場</td></tr>
+      <tr><td class="nw">10:00</td><td>音出し開始</td><td>ホール・各控室</td><td></td></tr>
+      <tr class="hl"><td class="nw">10:25</td><td>ホール（舞台）集合</td><td>ときの風ホール</td><td></td></tr>
+      <tr><td class="nw">10:30</td><td>入退場練習・ゲネプロ</td><td>ときの風ホール</td><td>ゲネプロは衣装自由</td></tr>
+      <tr><td class="nw">12:30</td><td>記念撮影 → 昼休憩（弁当支給）</td><td>ホール → 各控室</td><td>13:20頃までホールで音出し可</td></tr>
+      <tr><td class="nw">13:30</td><td>音出し</td><td>各控室</td><td>開演までに衣装に着替え</td></tr>
+      <tr class="hl"><td class="nw">14:00</td><td>開演</td><td>ときの風ホール</td><td></td></tr>
+      <tr><td class="nw">15:45</td><td>終演予定 → 記念撮影</td><td>ときの風ホール</td><td></td></tr>
+      <tr><td class="nw">16:00</td><td>レセプション → 自由解散</td><td>アートスペース</td><td>一品持ち寄り制。飲み物はご用意します</td></tr>
+    </table></div>
+    <div class="cols2">
+      <div><h3>控室・更衣室</h3>
+        <div class="tbl"><table>
+          <tr><th>男性控室</th><td>楽屋2〜4</td></tr>
+          <tr><th>女性控室</th><td>アートスペース（1階）</td></tr>
+          <tr><th>更衣室</th><td>楽屋5・6</td></tr>
+        </table></div></div>
+      <div><h3>持ち物</h3>
+        <ul class="check">
+          <li>メンバーパス（名札）</li>
+          <li>楽器・楽譜</li>
+          <li>本番の衣装（<a href="#s9">9</a>）</li>
+          <li>飲み物</li>
+          <li>レセプション用の一品（持ち寄り）</li>
+        </ul>
+        <p class="note">昼食（お弁当）はアルスプラザで用意します。</p></div>
+    </div>
+    <h3>駐車場</h3>
+    <p>当日は、最奥の西側臨時駐車場をご利用ください。お客さま用の駐車場は空けておいてください。</p>
+    <h3>音出し</h3>
+    <p>控室・楽屋にて音出しOKです。また、ミュージックルーム1と2もご利用いただけます。ミュージックルーム希望者は窓口までお声掛けください。</p>
+    <h3>ご家族・ご友人について</h3>
+    <p>来場されたご家族・ご友人へのあいさつやプレゼントの受け渡しは、終演後にお願いします。</p>
+    <p>お知り合いへのチケット取り置きサービスはございません。teketのチケット譲渡サービスをご利用ください（11/30現在 メンテナンス中）。</p>
+    <a class="top" href="#top">↑ 目次へ</a>
+  </section>
+
+  <section class="card" id="s12">
+    <h2><span class="no">12</span>ポスターボランティア／団員割引</h2>
+    <p class="lead">定期演奏会のポスター・チラシを貼っていただける方を募集します。無理のない範囲でご協力ください。</p>
+    <h3>ポスターボランティアのお願い</h3>
+    <div class="tbl"><table>
+      <tr><th>掲示先の例</th><td>職場、行きつけのお店、学校・部活動、公民館、所属する楽団の練習場など</td></tr>
+      <tr><th>受け取り</th><td>津市久居アルスプラザ 1階サービスセンター（8:30〜22:00、火曜休館）</td></tr>
+      <tr><th>枚数</th><td>必要な枚数を窓口でお伝えください</td></tr>
+      <tr><th>A4チラシ</th><td>A4チラシも希望枚数をお渡しいたします。団体への配布やコンサートへのチラシ折込などにご活用ください。</td></tr>
+    </table></div>
+    <p class="note">お店や施設に貼らせていただくときは、必ず管理者の方の了解を得てください。</p>
+    <h3>団員限定：ニューイヤーコンサート割引</h3>
+    <div class="box"><b>B席（2階席）3,000円 → 2,000円（税込）</b>　お一人さま2枚まで　<span class="badge">申込期限：2026年12月28日（月）</span></div>
+    <div class="tbl"><table>
+      <tr><th>公演名</th><td>アルスニューイヤーコンサート2027<br>＜ラヴェル・スペクタクル＞〜マ・メール・ロワからボレロへ〜</td></tr>
+      <tr><th>日時</th><td>2027年1月10日（日）14:30開場／15:00開演</td></tr>
+      <tr><th>会場</th><td>津市久居アルスプラザ ときの風ホール</td></tr>
+      <tr><th>出演</th><td>大阪交響楽団</td></tr>
+      <tr><th>申込方法</th><td>1階サービスセンターで「ニューイヤーコンサート、スーパーブラス団員割で」とお伝えください</td></tr>
+      <tr><th>公演詳細</th><td><a href="https://www.tsuhisai-ars.jp/event/44133/" target="_blank" rel="noopener">https://www.tsuhisai-ars.jp/event/44133/</a></td></tr>
+    </table></div>
+    <p class="note">既にご購入済みの方の座席変更・返金はできません。</p>
+    <p>ボレロや展覧会の絵など、管楽器のソロが活躍する曲ばかりです。プロの音を生で聴くことは、3月の本番に向けた最高の「耳の練習」です。パートの皆さんとお誘い合わせのうえ、お越しください。</p>
+    <a class="top" href="#top">↑ 目次へ</a>
+  </section>
+
+  <section class="card" id="s13">
+    <h2><span class="no">13</span>団員無料：大阪交響楽団 木管クリニック</h2>
+    <p class="lead">大阪交響楽団のトッププレイヤーが直接指導するクリニックに、スーパーブラスのメンバーは無料で参加できます（一般2,000円・中高生1,000円）。</p>
+    <div class="tbl"><table>
+      <tr><th>講座名</th><td>プレイヤーのためのスキルアッププログラム<br>「管楽器レスキュー隊！ 大阪交響楽団スペシャルクリニック＜木管コース＞」</td></tr>
+      <tr><th>日時</th><td>2027年2月20日（土） ①12:00〜14:00 ②15:00〜17:00<br>受付は各開始の30分前から。入場後は会場内で音出しができます。</td></tr>
+      <tr><th>内容</th><td>楽器の基礎、アンサンブルの作り方、音楽表現の深め方など</td></tr>
+      <tr><th>対象</th><td>中学生以上で、楽器を持参できる方（初心者・経験者とも歓迎）</td></tr>
+      <tr><th>定員</th><td>各パート10名（先着順）</td></tr>
+    </table></div>
+    <h3>パート別の時間・会場・講師</h3>
+    <div class="tbl"><table>
+      <tr><th>時間</th><th>パート</th><th>会場</th><th>講師（大阪交響楽団）</th></tr>
+      <tr><td rowspan="3" class="nw">① 12:00〜14:00</td><td>フルート</td><td>ときの風ホール</td><td>奥本 華菜子</td></tr>
+      <tr><td>オーボエ</td><td>アートスペース</td><td>津末 佐紀子</td></tr>
+      <tr><td>ファゴット</td><td>楽屋4</td><td>西浦 豊</td></tr>
+      <tr><td rowspan="2" class="nw">② 15:00〜17:00</td><td>サクソフォン</td><td>ときの風ホール</td><td>石田 大輔</td></tr>
+      <tr><td>クラリネット</td><td>アートスペース</td><td>村西 俊之</td></tr>
+    </table></div>
+    <h3>申し込み</h3>
+    <p>12月5日（土）8:30から電話（059-253-4161）または申込フォーム、10:00から窓口で受け付けます。お申し込みの際に「スーパーブラス団員」とお伝えください。各パート先着10名のため、受講を希望する方はお早めにお申し込みください。</p>
+    <p>講座の詳細・申込フォーム：<a href="https://www.tsuhisai-ars.jp/event/44345/" target="_blank" rel="noopener">https://www.tsuhisai-ars.jp/event/44345/</a></p>
+    <p class="note">やむを得ない事情により、講座内容が変更になる場合があります。</p>
+    <a class="top" href="#top">↑ 目次へ</a>
+  </section>
+
+  <section class="card" id="s14">
+    <h2><span class="no">14</span>活動の流れ（定期演奏会と巡回公演）</h2>
+    <p class="lead">アルス・スーパーブラスの活動は、春の「定期演奏会」と秋の「巡回公演」の2本立てです。それぞれ参加の申し込み方法が異なりますので、ご確認ください。</p>
+    <div class="tbl"><table>
+      <tr><th></th><th>定期演奏会（今回の活動）</th><th>巡回公演</th></tr>
+      <tr><th>本番</th><td>毎年3月<br>今回：2027年3月6日（土）</td><td>毎年9月</td></tr>
+      <tr><th>会場</th><td>津市久居アルスプラザ ときの風ホール</td><td>津市内のホール</td></tr>
+      <tr><th>練習期間</th><td>12月〜3月</td><td>7月〜9月（予定）</td></tr>
+      <tr><th>プログラム</th><td>定期演奏会のためのプログラム</td><td>定期演奏会の曲から、1時間程度のプログラムを組む予定</td></tr>
+      <tr><th>メンバーの募集</th><td>毎回、新たに募集します（都度新規募集）。次回も参加したい方は、改めてご応募ください。</td><td>定期演奏会のメンバーを対象に、3月頃に参加者を募集します。自動では参加になりません。改めてお申し込みください。</td></tr>
+    </table></div>
+    <h3>1年間のスケジュール感</h3>
+    <div class="tbl"><table>
+      <tr><th>時期</th><th>内容</th></tr>
+      <tr><td class="nw">12月</td><td>定期演奏会の活動スタート（オリエンテーション・指揮者練習開始）</td></tr>
+      <tr><td class="nw">12月〜3月</td><td>定期演奏会に向けた練習（指揮者練習・自主練習）</td></tr>
+      <tr><td class="nw">3月</td><td>定期演奏会 本番／巡回公演の参加者募集のお知らせ</td></tr>
+      <tr><td class="nw">7月〜9月</td><td>巡回公演に向けた練習（予定）</td></tr>
+      <tr><td class="nw">9月</td><td>巡回公演 本番（津市内のホール）</td></tr>
+      <tr><td class="nw">秋頃</td><td>次回の定期演奏会のメンバー募集</td></tr>
+      <tr><td class="nw">12月</td><td>次回の定期演奏会の活動スタート</td></tr>
+    </table></div>
+    <div class="box"><b>定期演奏会のあとも、一緒に演奏しませんか</b><br>巡回公演は、定期演奏会で仕上げた曲を、市内各地のホールで地域の皆さんに届ける公演です。詳しい日程・会場・募集方法は、3月頃にあらためてお知らせします。ぜひご参加ください。</div>
+    <p class="note">日程・内容は予定です。決まり次第、オープンチャット・メール等でお知らせします。</p>
+    <a class="top" href="#top">↑ 目次へ</a>
+  </section>
+
+  <section class="card" id="s15">
+    <h2><span class="no">15</span>舞台平面図</h2>
+    <p>ときの風ホール 舞台参考平面図（前方客席取り外し）</p>
+    <figure><a href="img/stage.jpg" target="_blank" rel="noopener"><img src="img/stage.jpg" alt="ときの風ホール 舞台参考平面図（前方客席取り外し）" loading="lazy"></a>
+      <figcaption>画像をタップすると拡大して見られます。</figcaption></figure>
+    <a class="top" href="#top">↑ 目次へ</a>
+  </section>
+
+  <section class="card" id="s16">
+    <h2><span class="no">16</span>1階フロアマップ</h2>
+    <p>津市久居アルスプラザ 1F平面図</p>
+    <ul class="warn">
+      <li>★ティンパニ運搬時はフープ（縁）・ヘッドを掴まず、側面の垂直フレームを掴むようにお願いします。</li>
+      <li>★イス・譜面台は、指定の数になるようラックに戻してください。</li>
+      <li>★電子ピアノは非常に重いので、落とさないよう注意してください。</li>
+    </ul>
+    <figure><a href="img/floor1f.jpg" target="_blank" rel="noopener"><img src="img/floor1f.jpg" alt="津市久居アルスプラザ 1階平面図（譜面台・長机・打楽器・イスの置き場所、サービスセンターの位置）" loading="lazy"></a>
+      <figcaption>譜面台は楽屋3の前の廊下、長机はホール下袖から出た廊下、打楽器とイス・バスイス・電子ピアノは備品庫の奥、練習部屋の利用手続きはサービスセンターで。画像をタップすると拡大して見られます。</figcaption></figure>
+    <p class="note">自動販売機は2階にあります。</p>
+    <a class="top" href="#top">↑ 目次へ</a>
+  </section>
+
+  <section class="card" id="s17">
+    <h2><span class="no">17</span>よくあるご質問／お問い合わせ</h2>
+    <dl class="faq">
+      <dt>難しい曲で、うまく吹けるか心配です。</dt>
+      <dd>上手に吹けなくても、演奏できない部分があっても構いません。乗り番を減らしたり、交代したりしても大丈夫です。パートリーダーや事務局にお気軽にご相談ください。</dd>
+      <dt>子どもを連れて行ってもいいですか？</dt>
+      <dd>練習には、安全上問題のない範囲でお連れいただけます。練習中にご家族が声をあげることもありますので、ご了承ください。公演を鑑賞する場合はチケットが必要です（3歳未満の膝上鑑賞は不要）。</dd>
+      <dt>演奏会のあとも活動はありますか？</dt>
+      <dd>定期演奏会の活動は毎年12月〜3月です。ほかに毎年9月、市内ホールへの巡回公演（練習は7〜9月予定）を行います。参加募集は3月頃にお知らせします。</dd>
+      <dt>譜面台は持参ですか？</dt>
+      <dd>当館で用意しますが、メンバー同士での共用です。ご自分のものを使いたい方はお持ちください。</dd>
+      <dt>楽器を会館に置いて帰れますか？</dt>
+      <dd>できません（打楽器を除く）。練習のたびにお持ち帰りください。</dd>
+      <dt>楽譜を追加でほしいときは？</dt>
+      <dd>パートリーダーにお伝えください。</dd>
+      <dt>欠席・遅刻の連絡はどこに？</dt>
+      <dd>オープンチャットで、パートリーダーへご連絡ください。</dd>
+      <dt>自主練習で、譜面台・イス・長机はどこにありますか？</dt>
+      <dd>譜面台は楽屋3の前の廊下、イスはアートスペース倉庫（黒いイス）、長机はホール下袖から出た廊下（茶色い机）にあります。各自で出し入れしてください。返すときは、譜面台（カートに20台ずつ）とイスの数を確認し、長机は面を合わせて収納してください。（<a href="#s16">1階フロアマップ</a>）</dd>
+      <dt>ときの風ホールやアートスペースの鍵は？</dt>
+      <dd>鍵の貸し出しはありません。職員が解錠・照明点灯を行います。</dd>
+      <dt>自主練習日に冷暖房は使えますか？</dt>
+      <dd>ときの風ホール・アートスペースは空調がつきません。楽屋は空調がつきます。鍵の貸し出し時に、窓口でご希望をお伝えください。</dd>
+      <dt>9月の巡回公演には、そのまま参加になりますか？</dt>
+      <dd>自動では参加になりません。参加募集を3月頃にお知らせしますので、改めてお申し込みください。</dd>
+    </dl>
+    <h3>お問い合わせ</h3>
+    <div class="box">
+      <b>アルス・スーパーブラス事務局</b><br>
+      津市久居アルスプラザ（指定管理者：株式会社ケイミックスパブリックビジネス）<br>
+      〒514-1136 三重県津市久居東鷹跡町246番地<br>
+      TEL <a href="tel:0592534161">059-253-4161</a>（サービスセンター 8:30〜22:00／火曜休館）<br>
+      E-mail <a href="mailto:hisai-event@kpb.co.jp">hisai-event@kpb.co.jp</a><br>
+      担当：鹿毛（かげ）・岡林・上村
+    </div>
+    <a class="top" href="#top">↑ 目次へ</a>
+  </section>
+</div>
+<script>
+// 練習スケジュールと自主練習日で、終わった日を薄く、次の予定を強調する
+(function(){
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const d = s => { const [y,m,dd] = s.split("-").map(Number); return new Date(y, m-1, dd); };
+  let next = null;
+  document.querySelectorAll("#sched tr[data-d]").forEach(tr => {
+    const t = d(tr.dataset.d);
+    if(t < today){ tr.style.opacity = ".45"; }
+    else if(!next){ next = tr; tr.classList.add("hl"); }
+  });
+  if(next){
+    const c = next.children;
+    document.getElementById("nextNote").textContent = "次の予定：" + c[1].textContent + "　" + c[3].textContent;
+  }
+  document.querySelectorAll("#selfp td[data-d]").forEach(td => {
+    if(d(td.dataset.d) < today){ td.style.opacity = ".45"; td.nextElementSibling.style.opacity = ".45"; }
+  });
+})();
+</script>
+</body>
+</html>
