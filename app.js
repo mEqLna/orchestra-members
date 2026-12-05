@@ -5,7 +5,7 @@
   // メニューとスワイプの順番
   const PAGES = [
     { href: BASE + "home.html",        label: "ホーム",                 icon: "🏠", key: "home.html" },
-    { href: BASE,                      label: "参加登録・集計",         icon: "📝", key: "" },
+    { href: BASE,                      label: "参加登録",               icon: "📝", key: "" },
     { href: BASE + "profile.html",     label: "メンバー紹介",           icon: "👥", key: "profile.html" },
     { href: BASE + "guide.html#s4",    label: "練習スケジュール",       icon: "📅", key: "guide.html#s4" },
     { href: BASE + "practice.html",    label: "自主練習",               icon: "🎺", key: "practice.html" },

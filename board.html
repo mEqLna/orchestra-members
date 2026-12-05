@@ -204,6 +204,6 @@ callApi().then(j => {
   try { const w = localStorage.getItem("board_who"); if(w && !$("who").value) $("who").value = w; } catch(e){}
 }).catch(e => { $("list").innerHTML = `<p class="empty">読み込めませんでした：${esc(e.message)}</p>`; });
 </script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
