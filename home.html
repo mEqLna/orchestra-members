@@ -16,7 +16,7 @@
   :root { --bg:#f6f4ef; --card:#fff; --ink:#222; --sub:#666; --accent:#2b5d8a; --line:#e2ded4; --gold:#e8b44a; --warn:#c0392b; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body { margin:0; font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
-  .hero { background:var(--accent); color:#fff; padding:calc(18px + env(safe-area-inset-top, 0px)) max(18px, env(safe-area-inset-right, 0px)) 22px max(18px, env(safe-area-inset-left, 0px)); }
+  .hero { background:var(--accent); color:#fff; padding:18px max(18px, env(safe-area-inset-right, 0px)) 22px max(18px, env(safe-area-inset-left, 0px)); }
   .hero-in { max-width:720px; margin:0 auto; display:flex; gap:14px; align-items:center; }
   .hero-in > div { flex:1; min-width:0; }
   .reload { flex:none; align-self:flex-start; border:1px solid rgba(255,255,255,.5); background:rgba(255,255,255,.12); color:#fff; border-radius:999px; padding:6px 12px; font:600 .8rem/1.3 inherit; font-family:inherit; cursor:pointer; white-space:nowrap; }
@@ -63,7 +63,6 @@
   <div class="hero-in">
     <img src="img/icon-192.png" alt="">
     <div><p class="t1">＜音の津＞創造プロジェクト</p><h1>アルススーパーブラス<br>第2回定期演奏会</h1></div>
-    <button class="reload" id="reload" type="button" aria-label="最新の情報に更新">↻ 更新</button>
   </div>
   <div class="count" id="count"></div>
 </header>
@@ -147,8 +146,6 @@ const isToday = d => d.getTime() === today.getTime();
   if(window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone) document.getElementById("install").style.display = "none";
 })();
 
-document.getElementById("reload").onclick = e => { e.currentTarget.textContent = "更新中…"; location.reload(); };
-
 fetch(API_URL).then(r => r.json()).then(j => {
   const posts = Array.isArray(j.board) ? j.board.slice(0, 3) : [];
   document.getElementById("posts").innerHTML = posts.length
@@ -156,6 +153,6 @@ fetch(API_URL).then(r => r.json()).then(j => {
     : '<p class="empty">まだ書き込みはありません。</p>';
 }).catch(() => { document.getElementById("posts").innerHTML = '<p class="empty">読み込めませんでした。</p>'; });
 </script>
-<script src="ptr.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

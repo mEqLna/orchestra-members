@@ -1,0 +1,146 @@
+// アプリ風の共通部品：上部バー（メニュー・更新ボタン）、左右スワイプでページ切り替え、下に引っ張って更新
+(function(){
+  const BASE = "https://meqlna.github.io/orchestra-members/";
+  const OPENCHAT = "https://meqlna.github.io/superbrass-openchat/";
+  // メニューとスワイプの順番
+  const PAGES = [
+    { href: BASE + "home.html",        label: "ホーム",                 icon: "🏠", key: "home.html" },
+    { href: BASE,                      label: "参加登録・集計",         icon: "📝", key: "" },
+    { href: BASE + "profile.html",     label: "メンバー紹介",           icon: "👥", key: "profile.html" },
+    { href: BASE + "instruments.html", label: "楽器手配",               icon: "🥁", key: "instruments.html" },
+    { href: BASE + "guide.html",       label: "オリエンテーション資料", icon: "📖", key: "guide.html" },
+    { href: BASE + "practice.html",    label: "自主練習",               icon: "🎺", key: "practice.html" },
+    { href: BASE + "board.html",       label: "掲示板",                 icon: "📌", key: "board.html" },
+    { href: OPENCHAT,                  label: "オープンチャット",       icon: "💬", key: "openchat" }
+  ];
+  const path = location.pathname;
+  let cur = -1;
+  if (path.indexOf("/superbrass-openchat/") === 0) cur = (path === "/superbrass-openchat/" || path === "/superbrass-openchat/index.html") ? 7 : -1;
+  else {
+    const file = path.replace(/^.*\//, "");
+    cur = PAGES.findIndex(p => p.key === (file === "index.html" ? "" : file));
+  }
+
+  const css = `
+  .nav { display:none !important; }
+  #ab-bar { position:sticky; top:0; z-index:900; display:flex; align-items:center; gap:8px;
+    padding:calc(env(safe-area-inset-top, 0px) + 8px) max(10px, env(safe-area-inset-right, 0px)) 8px max(10px, env(safe-area-inset-left, 0px));
+    background:#2b5d8a; color:#fff; box-shadow:0 1px 4px rgba(0,0,0,.15);
+    font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  #ab-bar button { flex:none; border:0; background:rgba(255,255,255,.14); color:#fff; border-radius:10px; height:38px; min-width:42px;
+    padding:0 10px; font:600 15px/1 inherit; font-family:inherit; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:4px; }
+  #ab-bar button:active { background:rgba(255,255,255,.3); }
+  #ab-title { flex:1; min-width:0; text-align:center; font-weight:700; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #ab-dots { display:flex; gap:4px; justify-content:center; margin-top:3px; }
+  #ab-dots i { width:5px; height:5px; border-radius:50%; background:rgba(255,255,255,.35); }
+  #ab-dots i.on { background:#fff; }
+  #ab-shade { position:fixed; inset:0; background:rgba(0,0,0,.35); z-index:950; opacity:0; pointer-events:none; transition:opacity .2s; }
+  #ab-shade.open { opacity:1; pointer-events:auto; }
+  #ab-drawer { position:fixed; top:0; bottom:0; left:0; width:min(78vw, 300px); z-index:960; background:#fff; color:#222;
+    transform:translateX(-105%); transition:transform .22s; box-shadow:2px 0 12px rgba(0,0,0,.2); overflow-y:auto;
+    padding:calc(env(safe-area-inset-top, 0px) + 14px) 0 calc(env(safe-area-inset-bottom, 0px) + 14px) env(safe-area-inset-left, 0px);
+    font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  #ab-drawer.open { transform:none; }
+  #ab-drawer .hd { display:flex; align-items:center; gap:10px; padding:0 16px 12px; border-bottom:1px solid #e2ded4; margin-bottom:6px; }
+  #ab-drawer .hd img { width:40px; height:40px; border-radius:10px; }
+  #ab-drawer .hd b { font-size:14px; line-height:1.35; }
+  #ab-drawer a { display:flex; align-items:center; gap:12px; padding:12px 18px; color:#222; text-decoration:none; font-size:15px; }
+  #ab-drawer a .ic { width:28px; text-align:center; font-size:18px; }
+  #ab-drawer a.cur { background:#eaf2f9; color:#2b5d8a; font-weight:700; border-left:4px solid #2b5d8a; padding-left:14px; }
+  #ab-drawer .hint { font-size:12px; color:#888; padding:12px 18px 0; line-height:1.6; }
+  #ab-pull { position:fixed; left:50%; top:calc(env(safe-area-inset-top, 0px) + 60px); z-index:9999; transform:translate(-50%,-140px);
+    background:#fff; color:#2b5d8a; border:1px solid #e2ded4; border-radius:999px; padding:6px 14px;
+    font:600 13px/1.4 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; box-shadow:0 2px 8px rgba(0,0,0,.15); pointer-events:none; white-space:nowrap; }
+  #ab-swipe { position:fixed; top:50%; z-index:9999; transform:translateY(-50%); background:rgba(43,93,138,.92); color:#fff;
+    border-radius:999px; padding:8px 14px; font:600 13px/1.4 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; pointer-events:none;
+    opacity:0; transition:opacity .15s; white-space:nowrap; }
+  body.ab-leave { transition:transform .18s ease-in, opacity .18s ease-in; }
+  `;
+  const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+
+  // 上部バー
+  const page = cur >= 0 ? PAGES[cur] : null;
+  const bar = document.createElement("div"); bar.id = "ab-bar";
+  bar.innerHTML = `<button id="ab-menu" type="button" aria-label="メニューを開く">☰</button>
+    <div id="ab-title">${page ? page.label : document.title}<div id="ab-dots">${cur >= 0 ? PAGES.map((p, i) => `<i class="${i === cur ? "on" : ""}"></i>`).join("") : ""}</div></div>
+    <button id="ab-reload" type="button" aria-label="更新">↻</button>`;
+  document.body.insertBefore(bar, document.body.firstChild);
+
+  // メニュー（左から出る引き出し）
+  const shade = document.createElement("div"); shade.id = "ab-shade";
+  const drawer = document.createElement("nav"); drawer.id = "ab-drawer"; drawer.setAttribute("aria-label", "メニュー");
+  drawer.innerHTML = `<div class="hd"><img src="${BASE}img/icon-192.png" alt=""><b>アルススーパーブラス<br>第2回定期演奏会</b></div>` +
+    PAGES.map((p, i) => `<a href="${p.href}" class="${i === cur ? "cur" : ""}"><span class="ic">${p.icon}</span>${p.label}</a>`).join("") +
+    `<p class="hint">画面を左右にスワイプしても、となりのページに移れます。</p>`;
+  document.body.appendChild(shade); document.body.appendChild(drawer);
+  const openMenu = o => { drawer.classList.toggle("open", o); shade.classList.toggle("open", o); };
+  document.getElementById("ab-menu").onclick = () => openMenu(true);
+  shade.onclick = () => openMenu(false);
+  document.getElementById("ab-reload").onclick = e => { e.currentTarget.textContent = "…"; location.reload(); };
+
+  if (!("ontouchstart" in window)) return;
+
+  // 横にスクロールできる表などの上ではスワイプしない
+  const hScrollable = el => {
+    for (; el && el !== document.body; el = el.parentElement) {
+      if (el.matches && el.matches("input,textarea,select,[contenteditable]")) return true;
+      const ox = getComputedStyle(el).overflowX;
+      if ((ox === "auto" || ox === "scroll") && el.scrollWidth > el.clientWidth + 2) return true;
+    }
+    return false;
+  };
+  const standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+  const atTop = () => (window.scrollY || document.documentElement.scrollTop || 0) <= 0;
+  const pull = document.createElement("div"); pull.id = "ab-pull";
+  const tip = document.createElement("div"); tip.id = "ab-swipe";
+  document.body.appendChild(pull); document.body.appendChild(tip);
+
+  let x0 = null, y0 = 0, t0 = 0, dx = 0, dy = 0, mode = "", busy = false;
+  window.addEventListener("touchstart", e => {
+    if (busy || e.touches.length !== 1 || drawer.classList.contains("open")) { x0 = null; return; }
+    const t = e.touches[0];
+    x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); dx = dy = 0;
+    mode = hScrollable(e.target) ? "noswipe" : "";
+    if (!atTop() || !standalone || (e.target.closest && e.target.closest("input,textarea,select,[contenteditable]"))) mode += " nopull";
+  }, { passive: true });
+  window.addEventListener("touchmove", e => {
+    if (x0 === null) return;
+    const t = e.touches[0]; dx = t.clientX - x0; dy = t.clientY - y0;
+    const horiz = Math.abs(dx) > Math.abs(dy) * 1.5;
+    if (horiz && mode.indexOf("noswipe") < 0 && cur >= 0 && Math.abs(dx) > 30) {
+      const to = dx < 0 ? cur + 1 : cur - 1;
+      if (to >= 0 && to < PAGES.length) {
+        tip.textContent = dx < 0 ? `${PAGES[to].label} ›` : `‹ ${PAGES[to].label}`;
+        tip.style.left = dx < 0 ? "auto" : "12px"; tip.style.right = dx < 0 ? "12px" : "auto";
+        tip.style.opacity = Math.abs(dx) > 90 ? "1" : ".55";
+      }
+    } else tip.style.opacity = "0";
+    if (!horiz && dy > 0 && mode.indexOf("nopull") < 0 && atTop()) {
+      const p = Math.min(dy, 110);
+      pull.style.transition = "none";
+      pull.style.transform = `translate(-50%,${p - 70}px)`;
+      pull.textContent = dy >= 70 ? "↻ 離すと更新します" : "↓ 下に引っ張って更新";
+    }
+  }, { passive: true });
+  window.addEventListener("touchend", () => {
+    if (x0 === null) return;
+    tip.style.opacity = "0";
+    pull.style.transition = "transform .2s";
+    const horiz = Math.abs(dx) > Math.abs(dy) * 1.5;
+    if (horiz && mode.indexOf("noswipe") < 0 && cur >= 0 && Math.abs(dx) > 90 && Date.now() - t0 < 800) {
+      const to = dx < 0 ? cur + 1 : cur - 1;
+      if (to >= 0 && to < PAGES.length) {
+        busy = true;
+        document.body.classList.add("ab-leave");
+        document.body.style.transform = `translateX(${dx < 0 ? -40 : 40}px)`; document.body.style.opacity = ".4";
+        setTimeout(() => { location.href = PAGES[to].href; }, 160);
+      }
+    } else if (!horiz && dy >= 70 && mode.indexOf("nopull") < 0 && atTop()) {
+      busy = true; pull.textContent = "更新しています…"; pull.style.transform = "translate(-50%,0)";
+      setTimeout(() => location.reload(), 150);
+    } else pull.style.transform = "translate(-50%,-140px)";
+    x0 = null;
+  }, { passive: true });
+  // 戻るボタンでページに戻ったとき、切り替え中の表示を元に戻す
+  window.addEventListener("pageshow", () => { busy = false; document.body.classList.remove("ab-leave"); document.body.style.transform = ""; document.body.style.opacity = ""; });
+})();
