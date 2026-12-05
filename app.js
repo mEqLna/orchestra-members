@@ -82,7 +82,18 @@
   const openMenu = o => { drawer.classList.toggle("open", o); shade.classList.toggle("open", o); };
   document.getElementById("ab-menu").onclick = () => openMenu(true);
   shade.onclick = () => openMenu(false);
-  document.getElementById("ab-reload").onclick = e => { e.currentTarget.textContent = "…"; location.reload(); };
+  // 更新：全ページと共通ファイルを最新版で取り直してから、いまのページを読み込み直す
+  function refreshAll(){
+    const urls = [...new Set(PAGES.map(p => p.href.split("#")[0]).concat([
+      BASE + "app.js?v=" + ((document.querySelector('script[src*="app.js"]') || {}).src || "").split("v=")[1],
+      BASE + "manifest.webmanifest", location.href.split("#")[0]
+    ]))];
+    const wait = new Promise(r => setTimeout(r, 4000));
+    return Promise.race([Promise.all(urls.map(u => fetch(u, { cache: "reload", mode: "no-cors" }).catch(() => null))), wait])
+      .then(() => location.reload());
+  }
+  window.abRefreshAll = refreshAll;
+  document.getElementById("ab-reload").onclick = e => { e.currentTarget.textContent = "…"; refreshAll(); };
 
   const sync = () => {
     cur = findCur();
@@ -170,7 +181,7 @@
       }
     } else if (!horiz && dy >= 70 && mode.indexOf("nopull") < 0 && atTop()) {
       busy = true; pull.textContent = "更新しています…"; pull.style.transform = "translate(-50%,0)";
-      setTimeout(() => location.reload(), 150);
+      setTimeout(refreshAll, 150);
     } else pull.style.transform = "translate(-50%,-140px)";
     x0 = null;
   }, { passive: true });
