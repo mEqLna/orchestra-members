@@ -41,6 +41,10 @@
   th { background:#eceff4; font-weight:700; white-space:nowrap; }
   td.nw { white-space:nowrap; }
   tr.hl td { background:#fdf8e3; }
+  .songs { margin-top:4px; font-size:.84rem; }
+  .songs b { color:var(--sub); font-size:.78rem; }
+  .songs ol { margin:2px 0 0; padding-left:1.6em; }
+  .songs li { margin:1px 0; }
   .toc { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:4px 12px; margin:0; padding:0; list-style:none; }
   .toc a { text-decoration:none; display:flex; gap:8px; padding:3px 0; }
   .toc b { color:var(--sub); min-width:1.6em; text-align:right; }
@@ -179,7 +183,7 @@
     <p class="lead">指揮者練習は全10回、すべて19:00〜21:00・ときの風ホール（18:15から入場・音出し可）。前日リハーサルと本番は参加必須です。</p>
     <div class="tbl"><table id="sched">
       <tr><th>回</th><th>日付</th><th>時間</th><th>内容</th></tr>
-      <tr data-d="2026-12-16"><td>1</td><td class="nw">2026年12月16日（水）</td><td class="nw">19:00〜21:00</td><td>指揮者練習</td></tr>
+      <tr data-d="2026-12-16"><td>1</td><td class="nw">2026年12月16日（水）</td><td class="nw">19:00〜21:00</td><td>指揮者練習<div class="songs"><b>練習曲</b><ol><li>A.リード：セカンド・センチュリー</li><li>A.リード：アルメニアン・ダンス パートI</li><li>A.リード：アルト・サクソフォーンとバンドのためのバラード</li><li>A.リード：エル・カミーノ・レアル ―ラテン・ファンタジー</li><li>K.J.アルフォード：行進曲「ボギー大佐」</li><li>J.F.ワーグナー：行進曲「双頭の鷲の旗の下に」</li><li>小山清茂：吹奏楽のための木挽歌より I. 主題／II. 盆踊り／IV. 終曲</li><li>ジャパニーズ・グラフィティII 〜坂本九メモリアル〜</li><li>スタジオジブリ名曲集</li></ol></div></td></tr>
       <tr data-d="2026-12-23"><td>2</td><td class="nw">2026年12月23日（水）</td><td class="nw">19:00〜21:00</td><td>指揮者練習</td></tr>
       <tr data-d="2027-01-13"><td>3</td><td class="nw">2027年1月13日（水）</td><td class="nw">19:00〜21:00</td><td>指揮者練習</td></tr>
       <tr data-d="2027-01-20"><td>4</td><td class="nw">2027年1月20日（水）</td><td class="nw">19:00〜21:00</td><td>指揮者練習</td></tr>
@@ -605,7 +609,7 @@
   });
   if(next){
     const c = next.children;
-    document.getElementById("nextNote").textContent = "次の予定：" + c[1].textContent + "　" + c[3].textContent;
+    document.getElementById("nextNote").textContent = "次の予定：" + c[1].textContent + "　" + c[3].firstChild.textContent;
   }
   document.querySelectorAll("#selfp td[data-d]").forEach(td => {
     if(d(td.dataset.d) < today){ td.style.opacity = ".45"; td.nextElementSibling.style.opacity = ".45"; }
