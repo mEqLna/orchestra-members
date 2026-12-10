@@ -311,7 +311,7 @@
     <p>①使用しているパート名　②他のパートのメンバーも入って使ってよいか　③書いた人の名前</p>
     <p class="note">利用報告書は、最初に鍵を借りた人が受け取り、最後に部屋を出て鍵を返す人が記入して提出します。</p>
     <h3>12月の自主練習日（18:00〜21:00）</h3>
-    <p class="note">◎＝ときの風ホール、楽屋1〜4、アートスペース、楽屋5・6　○＝ときの風ホール、楽屋1〜4<br>1月以降の日程はオープンチャットでお知らせします。</p>
+    <p class="note">◎＝ときの風ホール、楽屋1〜4、アートスペース、楽屋5・6　○＝ときの風ホール、楽屋1〜4</p>
     <div class="tbl"><table id="selfp">
       <tr><th>日付</th><th>部屋</th><th>日付</th><th>部屋</th></tr>
       <tr><td data-d="2026-12-03">12月3日（木）</td><td>◎</td><td data-d="2026-12-13">12月13日（日）</td><td>◎</td></tr>
@@ -322,6 +322,15 @@
       <tr><td data-d="2026-12-09">12月9日（水）</td><td>◎</td><td data-d="2026-12-24">12月24日（木）</td><td>◎</td></tr>
       <tr><td data-d="2026-12-10">12月10日（木）</td><td>◎</td><td data-d="2026-12-28">12月28日（月）</td><td>◎</td></tr>
     </table></div>
+    <h3>1月の自主練習日（18:00〜21:00）</h3>
+    <div class="box alert"><b>メンバーパスの交換</b>：1月4日（月）から、1階サービスカウンターにて現在のパスと1月のパスを交換します。</div>
+    <div class="tbl"><table id="selfp2">
+      <tr><th>日付</th><th>部屋</th><th>日付</th><th>部屋</th></tr>
+      <tr><td data-d="2027-01-04">1月4日（月）</td><td>◎</td><td data-d="2027-01-11">1月11日（月・祝）</td><td>◎</td></tr>
+      <tr><td data-d="2027-01-07">1月7日（木）</td><td>○</td><td data-d="2027-01-17">1月17日（日）</td><td>◎</td></tr>
+      <tr><td data-d="2027-01-08">1月8日（金）</td><td>◎</td><td data-d="2027-01-21">1月21日（木）</td><td>○</td></tr>
+    </table></div>
+    <p class="note">2月以降の日程は決まり次第お知らせします。</p>
     <ul class="note">
       <li>自主練習日は、ときの風ホール・アートスペースの空調（冷暖房）はつきません。楽屋は空調がつきます。</li>
       <li>エアコンはサービスセンター側で電源を管理します。温度・風量調整等はお部屋のパネルで操作をお願いします。</li>
@@ -611,7 +620,7 @@
     const c = next.children;
     document.getElementById("nextNote").textContent = "次の予定：" + c[1].textContent + "　" + c[3].firstChild.textContent;
   }
-  document.querySelectorAll("#selfp td[data-d]").forEach(td => {
+  document.querySelectorAll("#selfp td[data-d], #selfp2 td[data-d]").forEach(td => {
     if(d(td.dataset.d) < today){ td.style.opacity = ".45"; td.nextElementSibling.style.opacity = ".45"; }
   });
 })();
