@@ -71,6 +71,16 @@
   .ride-none { margin-top:6px; font-size:.75rem; color:#aaa; }
   .legend { font-size:.8rem; color:var(--sub); margin:0 0 12px; line-height:1.8; }
   .legend .ride { display:inline-flex; margin:0 2px; vertical-align:middle; }
+  .animals { display:grid; grid-template-columns:repeat(auto-fill,minmax(68px,1fr)); gap:6px; }
+  .animals label { display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 2px 4px; border:2px solid var(--line); border-radius:8px; background:#fff; cursor:pointer; font-size:.75rem; }
+  .animals input { position:absolute; opacity:0; pointer-events:none; }
+  .animals svg { width:44px; height:44px; }
+  .animals label.sel { border-color:var(--accent); background:#eef4fb; font-weight:700; }
+  .animals .none { justify-content:center; color:var(--sub); }
+  .mcard .nmrow { display:flex; align-items:center; gap:8px; margin-top:2px; }
+  .mcard .nmrow .nm { margin:0; }
+  .mcard .ani { width:40px; height:40px; flex:0 0 40px; }
+  .mcard .ani svg { width:100%; height:100%; display:block; }
   #formCard.highlight { outline:2px solid var(--accent); outline-offset:2px; }
 
   @media (max-width:680px){
@@ -88,7 +98,7 @@
 <div class="wrap">
   <nav class="nav"><a href="home.html">ホーム</a><a href="./">参加登録・集計</a><a href="profile.html" class="cur">メンバー紹介</a><a href="instruments.html">楽器手配</a><a href="guide.html">オリエンテーション資料</a><a href="practice.html">自主練習</a><a href="board.html">掲示板</a><a href="https://meqlna.github.io/superbrass-openchat/">オープンチャット</a></nav>
   <h1>メンバー紹介</h1>
-  <p class="intro">担当楽器・苗字・新規／継続の一覧です。参加されるみなさんは、このすぐ下のフォームからご自身の紹介（年代・MBTI・所属・自己紹介・ひとことタグ）を追加できます。入力は任意です。</p>
+  <p class="intro">担当楽器・苗字・新規／継続の一覧です。参加されるみなさんは、このすぐ下のフォームからご自身の紹介（動物・年代・MBTI・所属・自己紹介・ひとことタグ）を追加できます。入力は任意です。</p>
 
   <div class="card" id="formCard">
     <h2>自分の紹介を入力する</h2>
@@ -96,6 +106,10 @@
       <label class="f" for="who">お名前</label>
       <select id="who"><option value="">選択してください</option></select>
       <p class="note" style="margin:4px 0 0">ここで選ぶか、下の一覧の自分のカードのボタンから選んでください。</p>
+    </div>
+    <div class="row">
+      <label class="f">好きな動物（あなたのカードにイラストで表示されます）</label>
+      <div class="animals" id="animalBox"></div>
     </div>
     <div class="row">
       <label class="f" for="age">年代</label>
@@ -134,12 +148,21 @@
   </div>
 </div>
 
+<script src="animals.js?v=1"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // 名前とパートは「スーパーブラス2期 メンバー名簿」（パートリーダー用）から読み込みます（Apps Script経由）
 const API_URL = "https://script.google.com/macros/s/AKfycbyX8X-r6zzZz9zajRTqVbgt-G6ll5e5VBJa42nWpxDQAcP9_TFs4ua2BReqlkfb8aWE/exec";
+// 動物のイラストは animals.js（自作SVG）。選んだ動物の名前を保存する
+$("animalBox").innerHTML = `<label class="none"><input type="radio" name="animal" value="" checked>選ばない</label>` +
+  ANIMALS.map(a => `<label title="${esc(a.name)}"><input type="radio" name="animal" value="${esc(a.name)}">${a.svg}${esc(a.name)}</label>`).join("");
+const pickedAnimal = () => (document.querySelector('input[name="animal"]:checked') || {}).value || "";
+function syncAnimal(){ document.querySelectorAll("#animalBox label").forEach(l => l.classList.toggle("sel", l.querySelector("input").checked)); }
+function setAnimal(v){ const r = [...document.querySelectorAll('input[name="animal"]')]; (r.find(x => x.value === v) || r[0]).checked = true; syncAnimal(); }
+$("animalBox").addEventListener("change", syncAnimal);
+syncAnimal();
 const AGE_OPTIONS = ["10代","20代","30代","40代","50代","60代","70代以上","回答しない"];
 $("age").insertAdjacentHTML("beforeend", AGE_OPTIONS.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join(""));
 // MBTI（16タイプ）。表示名は一般によく使われる呼び名
@@ -286,6 +309,7 @@ function loadMine(){
   $("mbti").value = p.mbti || ""; if($("mbti").value !== (p.mbti||"")) $("mbti").value = "";
   $("affil").value = p.affil || "";
   $("intro").value = p.intro || "";
+  setAnimal(p.animal || "");
   const mine = splitTags(p.ask);
   document.querySelectorAll(".tagcb").forEach(c => { c.checked = mine.includes(c.value); });
   syncTagLimit();
@@ -310,16 +334,19 @@ $("save").onclick = async () => {
   if(!name){ setMsg("お名前を選んでください。"); return; }
   busy = true; $("save").disabled = true; setMsg("保存しています…", true);
   try {
-    const j = await callApi({ action:"saveProfile", name, age:$("age").value, mbti:$("mbti").value, intro:$("intro").value, affil:$("affil").value, ask:checkedTags() });
+    const j = await callApi({ action:"saveProfile", name, age:$("age").value, mbti:$("mbti").value, intro:$("intro").value, affil:$("affil").value, ask:checkedTags(), animal:pickedAnimal() });
+    const sent = pickedAnimal();
     applyState(j); render(); $("who").value = name; loadMine();
-    setMsg("紹介を保存しました。みなさんの画面にも反映されます。", true);
+    // サーバー側（Apps Script）が動物に未対応のままだと保存されないので、そのときは知らせる
+    if(sent && !((profiles[name] || {}).animal)) setMsg("紹介を保存しましたが、動物はまだ保存できません（事務局の設定待ちです）。", false);
+    else setMsg("紹介を保存しました。みなさんの画面にも反映されます。", true);
   } catch(e){ setMsg("保存できませんでした：" + e.message); }
   finally { busy = false; $("save").disabled = false; }
 };
 $("clearMine").onclick = async () => {
   const name = $("who").value;
   if(!name){ setMsg("お名前を選んでください。"); return; }
-  if(!confirm(`${name} さんの紹介（年代・所属・自己紹介・回答）を削除します。よろしいですか？`)) return;
+  if(!confirm(`${name} さんの紹介（動物・年代・所属・自己紹介・回答）を削除します。よろしいですか？`)) return;
   busy = true; setMsg("削除しています…", true);
   try {
     const j = await callApi({ action:"deleteProfile", name });
@@ -363,10 +390,10 @@ function render(){
       if(p.mbti) rows.push(`<p><b>MBTI：</b>${esc(mbtiLabel(p.mbti))}</p>`);
       if(p.affil) rows.push(`<p><b>所属：</b>${esc(p.affil)}</p>`);
       if(p.intro) rows.push(`<p><b>ひとこと：</b>${esc(p.intro).replace(/\n/g,"<br>")}</p>`);
-      return `<div class="mcard"><div class="inst">${esc(partName(r.part))}${r.status ? `<span class="st ${r.status === "新規" ? "st-new" : "st-cont"}">${esc(r.status)}</span>` : ""}</div><div class="nm">${esc(label(r.name))}</div>` +
+      return `<div class="mcard"><div class="inst">${esc(partName(r.part))}${r.status ? `<span class="st ${r.status === "新規" ? "st-new" : "st-cont"}">${esc(r.status)}</span>` : ""}</div><div class="nmrow">${p.animal && animalSvg(p.animal) ? `<span class="ani" title="${esc(p.animal)}">${animalSvg(p.animal)}</span>` : ""}<div class="nm">${esc(label(r.name))}</div></div>` +
         (splitTags(p.ask).length ? `<div class="tags">${splitTags(p.ask).map(v => `<span class="tag2 ${tagCls(v)}">${esc(v)}</span>`).join("")}</div>` : "") + rideHtml(r.name) +
         (hasExtra ? `<details><summary>紹介を見る</summary><div class="extra">${rows.join("")}</div></details>` : "") +
-        `<button class="sub editme" data-name="${esc(r.name)}">${(hasExtra || p.ask) ? "紹介を編集する" : "紹介を書く"}</button>` +
+        `<button class="sub editme" data-name="${esc(r.name)}">${(hasExtra || p.ask || p.animal) ? "紹介を編集する" : "紹介を書く"}</button>` +
         `</div>`;
     }).join("") + `</div>`
   ).join("");
