@@ -174,7 +174,7 @@ const isToday = d => d.getTime() === today.getTime();
     return n[2] ? `<a href="${esc(n[2])}">${body}</a>` : `<div class="ni">${body}</div>`;
   };
   document.getElementById("news").innerHTML = news.length
-    ? news.slice(0, 5).map(row).join("") + (news.length > 5 ? `<details><summary>過去のお知らせ（${news.length - 5}件）</summary>${news.slice(5).map(row).join("")}</details>` : "")
+    ? news.slice(0, 3).map(row).join("")
     : '<p class="empty">お知らせはありません。</p>';
 
   // ホーム画面から開いているときは「追加のしかた」を隠す
