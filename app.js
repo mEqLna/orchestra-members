@@ -8,6 +8,7 @@
     { href: BASE,                      label: "参加登録",               icon: "📝", key: "" },
     { href: BASE + "profile.html",     label: "メンバー紹介",           icon: "👥", key: "profile.html" },
     { href: BASE + "guide.html#s4",    label: "練習スケジュール",       icon: "📅", key: "guide.html#s4" },
+    { href: BASE + "guide.html#setting", label: "セッティング図",       icon: "🪑", key: "guide.html#setting" },
     { href: BASE + "practice.html",    label: "自主練習",               icon: "🎺", key: "practice.html" },
     { href: BASE + "guide.html",       label: "オリエン資料",           icon: "📖", key: "guide.html" },
     { href: BASE + "instruments.html", label: "楽器手配",               icon: "🥁", key: "instruments.html" },
