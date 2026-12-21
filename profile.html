@@ -53,6 +53,9 @@
   .st { font-size:.68rem; font-weight:700; padding:0 6px; border-radius:4px; line-height:1.5; }
   .st-new  { color:#fff; background:#e07b39; }
   .st-cont { color:#555; background:#e8e5dc; }
+  .role { display:inline-block; font-size:.7rem; font-weight:700; padding:1px 7px; border-radius:4px; margin-left:6px; vertical-align:middle; white-space:nowrap; }
+  .role-pl  { color:#fff; background:#2f6fb5; }
+  .role-sub { color:#2f6fb5; background:#e3eefa; border:1px solid #2f6fb5; }
   .tags { display:flex; flex-wrap:wrap; gap:3px; margin-top:5px; }
   .tag2 { display:inline-block; padding:1px 7px; border-radius:999px; font-size:.7rem; font-weight:600; border:1px solid; white-space:nowrap; }
   .t-new   { color:#b5591a; border-color:#f0c29e; background:#fdf1e7; }
@@ -390,7 +393,7 @@ function render(){
       if(p.mbti) rows.push(`<p><b>MBTI：</b>${esc(mbtiLabel(p.mbti))}</p>`);
       if(p.affil) rows.push(`<p><b>所属：</b>${esc(p.affil)}</p>`);
       if(p.intro) rows.push(`<p><b>ひとこと：</b>${esc(p.intro).replace(/\n/g,"<br>")}</p>`);
-      return `<div class="mcard"><div class="inst">${esc(partName(r.part))}${r.status ? `<span class="st ${r.status === "新規" ? "st-new" : "st-cont"}">${esc(r.status)}</span>` : ""}</div><div class="nmrow">${p.animal && animalSvg(p.animal) ? `<span class="ani" title="${esc(p.animal)}">${animalSvg(p.animal)}</span>` : ""}<div class="nm">${esc(label(r.name))}</div></div>` +
+      return `<div class="mcard"><div class="inst">${esc(partName(r.part))}${r.status ? `<span class="st ${r.status === "新規" ? "st-new" : "st-cont"}">${esc(r.status)}</span>` : ""}</div><div class="nmrow">${p.animal && animalSvg(p.animal) ? `<span class="ani" title="${esc(p.animal)}">${animalSvg(p.animal)}</span>` : ""}<div class="nm">${esc(label(r.name))}${r.role ? `<span class="role ${r.role === "パートリーダー" ? "role-pl" : "role-sub"}">${esc(r.role)}</span>` : ""}</div></div>` +
         (splitTags(p.ask).length ? `<div class="tags">${splitTags(p.ask).map(v => `<span class="tag2 ${tagCls(v)}">${esc(v)}</span>`).join("")}</div>` : "") + rideHtml(r.name) +
         (hasExtra ? `<details><summary>紹介を見る</summary><div class="extra">${rows.join("")}</div></details>` : "") +
         `<button class="sub editme" data-name="${esc(r.name)}">${(hasExtra || p.ask || p.animal) ? "紹介を編集する" : "紹介を書く"}</button>` +
