@@ -55,7 +55,6 @@
   .news .nt { font-size:.92rem; font-weight:700; }
   .news a .nt { color:var(--accent); }
   .news .new { display:inline-block; font-size:.68rem; font-weight:700; color:#fff; background:var(--warn); border-radius:4px; padding:0 5px; margin-left:6px; vertical-align:1px; }
-  .news details summary { cursor:pointer; font-size:.85rem; color:var(--accent); padding-top:6px; }
   .install summary { cursor:pointer; font-weight:700; color:var(--accent); }
   .install ol { margin:8px 0 0; padding-left:1.4em; font-size:.9rem; }
   .install h3 { font-size:.88rem; margin:10px 0 0; }
@@ -83,6 +82,7 @@
   <div class="card">
     <h2>事務局からのお知らせ</h2>
     <div class="news" id="news"></div>
+    <a class="more" href="news.html">過去のお知らせを見る ›</a>
   </div>
 
   <nav class="grid">
@@ -118,6 +118,7 @@
   <p class="foot">アルス・スーパーブラス事務局（津市久居アルスプラザ）<br>TEL <a href="tel:0592534161">059-253-4161</a>（8:30〜22:00／火曜休館）</p>
 </div>
 
+<script src="news.js"></script>
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbyX8X-r6zzZz9zajRTqVbgt-G6ll5e5VBJa42nWpxDQAcP9_TFs4ua2BReqlkfb8aWE/exec";
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -137,16 +138,6 @@ const SELF = [["2026-12-03","◎"],["2026-12-04","○"],["2026-12-05","○"],["2
   ["2027-01-04","◎"],["2027-01-07","○"],["2027-01-08","◎"],["2027-01-11","◎"],["2027-01-17","◎"],["2027-01-21","○"]];
 const ROOMS = { "◎":"ときの風ホール、楽屋1〜4、アートスペース、楽屋5・6", "○":"ときの風ホール、楽屋1〜4" };
 
-// 事務局からのお知らせ（新しいものを一番上に追記する）
-// [日付, 内容, リンク先（なければ ""）]
-const NEWS = [
-  ["2026-12-21", "合奏のセッティング図（舞台図面）を最新版に差し替えました", "guide.html#setting"],
-  ["2026-12-18", "ホームとメニューに「セッティング図」を追加しました。合奏の席の配置をすぐに見られます", "guide.html#setting"],
-  ["2026-12-18", "12/23（第2回）の練習予定曲（リード3曲）と、合奏のセッティング図を掲載しました", "guide.html#s4"],
-  ["2026-12-12", "メンバー紹介で好きな動物を選べるようになりました。選んだ動物のイラストが自分のカードに表示されます", "profile.html"],
-  ["2026-12-10", "1月の自主練習日（1/4・7・8・11・17・21）を掲載しました。メンバーパスは1/4から1階サービスセンターで交換します", "practice.html#days"],
-  ["2026-12-09", "12/16（第1回）の練習予定曲を練習スケジュールに掲載しました", "guide.html#s4"],
-];
 
 const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 const toD = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
@@ -167,7 +158,7 @@ const isToday = d => d.getTime() === today.getTime();
   else items.push(`<a href="practice.html"><span class="ic c3">🎺</span><span><span class="lb">自主練習日</span><br><span class="sb">2月以降の日程は決まり次第お知らせします</span></span></a>`);
   document.getElementById("next").innerHTML = items.join("");
 
-  // お知らせ：日付の新しい順に最新5件を表示、それ以前は「過去のお知らせ」にたたむ。7日以内は NEW
+  // お知らせ：日付の新しい順に最新3件を表示（全件は news.html）。7日以内は NEW
   const news = NEWS.slice().sort((a, b) => b[0].localeCompare(a[0]));
   const row = n => {
     const d = toD(n[0]), isNew = (today - d) / 86400000 < 7;

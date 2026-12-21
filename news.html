@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>お知らせ一覧</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
+<meta name="theme-color" content="#3d4551">
+<style>
+  :root { --bg:#f4f5f8; --card:#fff; --ink:#222; --sub:#666; --accent:#2c74c4; --line:#e0e3ea; --warn:#e0475f; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
+  .wrap { max-width:720px; margin:0 auto; padding:14px max(14px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); }
+  h1 { font-size:1.15rem; margin:4px 0 12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-bottom:14px; }
+  .card h2 { font-size:.95rem; margin:0 0 8px; color:var(--sub); font-weight:700; }
+  .news a, .news .ni { display:block; text-decoration:none; color:var(--ink); padding:8px 0; border-top:1px solid var(--line); }
+  .news > :first-child { border-top:0; padding-top:0; }
+  .news .nd { font-size:.75rem; color:var(--sub); }
+  .news .nt { font-size:.92rem; font-weight:700; }
+  .news a .nt { color:var(--accent); }
+  .news .new { display:inline-block; font-size:.68rem; font-weight:700; color:#fff; background:var(--warn); border-radius:4px; padding:0 5px; margin-left:6px; vertical-align:1px; }
+  .back { display:block; text-align:center; font-size:.9rem; color:var(--accent); text-decoration:none; margin-top:4px; }
+  .empty { color:var(--sub); font-size:.88rem; margin:0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>事務局からのお知らせ（一覧）</h1>
+  <div id="list"></div>
+  <a class="back" href="home.html">‹ ホームにもどる</a>
+</div>
+
+<script src="news.js"></script>
+<script>
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WD = "日月火水木金土";
+const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const toD = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+// 新しい順に、月ごとにまとめて全件表示。7日以内は NEW
+const news = NEWS.slice().sort((a, b) => b[0].localeCompare(a[0]));
+const row = n => {
+  const d = toD(n[0]), isNew = (today - d) / 86400000 < 7;
+  const body = `<div class="nd">${d.getMonth()+1}/${d.getDate()}（${WD[d.getDay()]}）${isNew ? '<span class="new">NEW</span>' : ""}</div><div class="nt">${esc(n[1])}${n[2] ? " ›" : ""}</div>`;
+  return n[2] ? `<a href="${esc(n[2])}">${body}</a>` : `<div class="ni">${body}</div>`;
+};
+const groups = [];
+news.forEach(n => {
+  const d = toD(n[0]), key = `${d.getFullYear()}年${d.getMonth()+1}月`;
+  if(!groups.length || groups[groups.length-1].key !== key) groups.push({ key, items: [] });
+  groups[groups.length-1].items.push(n);
+});
+document.getElementById("list").innerHTML = groups.length
+  ? groups.map(g => `<div class="card"><h2>${g.key}</h2><div class="news">${g.items.map(row).join("")}</div></div>`).join("")
+  : '<div class="card"><p class="empty">お知らせはありません。</p></div>';
+</script>
+<script src="app.js?v=8"></script>
+</body>
+</html>
