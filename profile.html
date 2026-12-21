@@ -383,6 +383,9 @@ function render(){
   const parts = [];
   const byPart = {};
   roster.forEach(r => { if(!byPart[r.part]){ byPart[r.part] = []; parts.push(r.part); } byPart[r.part].push(r); });
+  // パートリーダー → サブリーダー → その他の順（同じ順位は名簿の並びのまま）
+  const roleRank = r => r.role === "パートリーダー" ? 0 : r.role ? 1 : 2;
+  parts.forEach(part => { byPart[part] = byPart[part].map((r, i) => [r, i]).sort((a, b) => roleRank(a[0]) - roleRank(b[0]) || a[1] - b[1]).map(x => x[0]); });
   $("list").innerHTML = parts.map(part =>
     `<p class="grp-title">${esc(partName(part))}</p><div class="grid">` +
     byPart[part].map(r => {
