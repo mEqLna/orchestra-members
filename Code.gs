@@ -802,14 +802,14 @@ function delProfile_(name) {
 // 名簿を開く負担を減らすため、5分間キャッシュする
 function readRoster_() {
   const cache = CacheService.getScriptCache();
-  const hit = cache.get('roster2');
+  const hit = cache.get('roster3');
   if (hit) return JSON.parse(hit);
   const sh = SpreadsheetApp.openById(ROSTER_ID).getSheetByName(ROSTER_SHEET);
   const n = sh.getLastRow() - ROSTER_FIRST_ROW + 1;
-  // A列パート・B列氏名・D列新規／継続（C列の役割は使わない）
+  // A列パート・B列氏名・C列役割（パートリーダー／サブリーダー）・D列新規／継続
   const list = n < 1 ? [] : sh.getRange(ROSTER_FIRST_ROW, 1, n, 4).getValues()
-    .map(r => ({ part: String(r[0]).trim(), name: String(r[1]).trim(), status: String(r[3]).trim() }))
+    .map(r => ({ part: String(r[0]).trim(), name: String(r[1]).trim(), role: String(r[2]).trim(), status: String(r[3]).trim() }))
     .filter(r => r.name);
-  cache.put('roster2', JSON.stringify(list), 300);
+  cache.put('roster3', JSON.stringify(list), 300);
   return list;
 }
