@@ -89,7 +89,7 @@
   function refreshAll(){
     const urls = [...new Set(PAGES.map(p => p.href.split("#")[0]).concat([
       BASE + "app.js?v=" + ((document.querySelector('script[src*="app.js"]') || {}).src || "").split("v=")[1],
-      BASE + "manifest.webmanifest", location.href.split("#")[0]
+      BASE + "manifest.webmanifest", BASE + "news.js", location.href.split("#")[0]
     ]))];
     const wait = new Promise(r => setTimeout(r, 4000));
     return Promise.race([Promise.all(urls.map(u => fetch(u, { cache: "reload", mode: "no-cors" }).catch(() => null))), wait])
